@@ -5,12 +5,10 @@ import {
 import { EMAIL_DOMAIN, USERNAME_RE } from "./config.js";
 import { state, bus } from "./state.js";
 import { putUser, clearUsers } from "./users.js";
-import { connectGroups, disconnectGroups } from "./groupsAuth.js";
 import { $, errText, toast } from "./utils.js";
 
 let mode = "login";
 let registering = false;
-let lastPass = null;
 
 function setMode(m) {
   mode = m;
@@ -30,7 +28,6 @@ async function submit() {
   if (!USERNAME_RE.test(username)) { err.textContent = "Юзернейм: 3–32 символа, латиница, цифры и _, начинается с буквы"; return; }
   if (pass.length < 6) { err.textContent = "Пароль — минимум 6 символов"; return; }
   btn.disabled = true;
-  lastPass = pass;
   try {
     if (mode === "login") {
       let email = username + EMAIL_DOMAIN;
@@ -51,7 +48,7 @@ async function submit() {
       await boot(cred.user);
     }
   } catch (e) {
-    registering = false; lastPass = null;
+    registering = false;
     err.textContent = errText(e);
   } finally { btn.disabled = false; }
 }
@@ -63,21 +60,15 @@ async function boot(user) {
     state.me = { uid: user.uid, ...s.data() };
     putUser(state.me);
 
-    const hadPass = !!lastPass;
-    const r = await connectGroups(state.me, lastPass);
-    lastPass = null;
-    if (!r.ok && hadPass) toast(r.error);
-
     $("#auth").classList.add("hidden");
     $("#app").classList.remove("hidden");
     document.getElementById("splash")?.remove();
     bus.emit("auth:in");
-    if (hadPass) bus.emit("login:new", user.uid);
   } catch (e) { toast(errText(e)); }
 }
 
 function leave() {
-  state.me = null; state.chats = new Map(); state.currentId = null; state.searching = false; state.gUid = null;
+  state.me = null; state.chats = new Map(); state.currentId = null; state.searching = false;
   clearUsers();
   bus.emit("auth:out");
   $("#app").classList.add("hidden");
@@ -90,7 +81,7 @@ export function initAuth() {
   $("#tabReg").onclick = () => setMode("reg");
   $("#aGo").onclick = submit;
   ["aUser", "aName", "aPass"].forEach((id) => $("#" + id).addEventListener("keydown", (e) => { if (e.key === "Enter") submit(); }));
-  $("#navLogout").onclick = async () => { await disconnectGroups(); await signOut(auth); };
+  $("#navLogout").onclick = async () => { await signOut(auth); };
 
   onAuthStateChanged(auth, async (user) => {
     if (registering) return;
