@@ -40,7 +40,7 @@ async function submit() {
       const cred = await createUserWithEmailAndPassword(auth, username + EMAIL_DOMAIN, pass);
       try {
         const b = writeBatch(db);
-        b.set(doc(db, "users", cred.user.uid), { username, name, avatar: "", createdAt: serverTimestamp() });
+        b.set(doc(db, "users", cred.user.uid), { username, name, status: "", avatar: "", createdAt: serverTimestamp() });
         b.set(doc(db, "usernames", username), { uid: cred.user.uid, type: "user" });
         await b.commit();
       } catch (e) { await deleteUser(cred.user).catch(() => {}); throw e; }
