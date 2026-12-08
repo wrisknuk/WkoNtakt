@@ -5,7 +5,6 @@ import { initSearch } from "./search.js";
 import { initChat } from "./chat.js";
 import { initProfile } from "./profile.js";
 import { initChannels } from "./channels.js";
-import { initGroups } from "./groups.js";
 import { initAuth } from "./auth.js";
 import { initSettings } from "./settings.js";
 import { initInfo } from "./info.js";
@@ -20,7 +19,6 @@ initSearch();
 initChat();
 initProfile();
 initChannels();
-initGroups();
 initInfo();
 initManage();
 
