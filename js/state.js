@@ -2,7 +2,6 @@ export const state = {
   me: null,
   chats: new Map(),
   currentId: null,
-  gUid: null,
   searching: false
 };
 
