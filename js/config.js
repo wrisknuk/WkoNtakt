@@ -7,7 +7,7 @@ export const firebaseConfig = {
   appId: ""
 };
 
-export const SITE_URL = "https://aero-pik.vercel.app";
+export const SITE_URL = "https://wrisknuk.github.io/WkoNtakt/";
 
 export const EMAIL_DOMAIN = "@wkontakt.app";
 
