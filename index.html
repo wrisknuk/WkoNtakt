@@ -2072,10 +2072,7 @@ async function openChannel(channelId) {
       link.onclick = () => openUserProfile(c.adminId);
       line.appendChild(link);
       info.appendChild(line);
-    });
-  }
-    
-  ));
+     ));
   if (c.adminId === me.uid) {
     const gear = el('button', 'btn gray', '⚙');
     gear.onclick = channelSettingsDialog;
