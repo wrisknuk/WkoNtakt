@@ -2063,6 +2063,7 @@ async function openChannel(channelId) {
     Object.keys(c.subscribers).length + '</div>'
   );
   row.appendChild(info);
+
   // автор канала: клик по @username открывает его профиль
   if (c.adminId) {
     getUser(c.adminId).then(u => {
@@ -2072,7 +2073,9 @@ async function openChannel(channelId) {
       link.onclick = () => openUserProfile(c.adminId);
       line.appendChild(link);
       info.appendChild(line);
-     ));
+    });
+  }
+
   if (c.adminId === me.uid) {
     const gear = el('button', 'btn gray', '⚙');
     gear.onclick = channelSettingsDialog;
