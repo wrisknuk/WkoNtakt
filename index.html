@@ -2942,14 +2942,11 @@ function clearChatWall() {
 }
 
 function applyChatWallToOpen() {
-  // подставьте id области сообщений вашего чата
-  const area = document.getElementById('messagesArea');
+  const area = document.getElementById('msgList');
   if (!area) return;
   const url = localStorage.getItem('wk_chatwall');
   area.style.backgroundImage = url ? 'url(' + url + ')' : '';
-  area.style.backgroundSize = 'cover';
-  area.style.backgroundPosition = 'center';
-  area.style.backgroundAttachment = 'fixed';
+  area.classList.toggle('wallpaper', !!url);
 }
 
 function settingsDialog() {
