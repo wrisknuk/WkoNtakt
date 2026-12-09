@@ -1646,6 +1646,26 @@ function stopBuffer() {
   if (bufferSource) { try { bufferSource.stop(); } catch (e) {} bufferSource = null; }
 }
 
+function b64Clean2(s) { return (s || '').replace(/[^A-Za-z0-9+/=]/g, ''); }
+function b64ToU8(s) {
+  const bin = atob(b64Clean2(s));
+  const u8 = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+  return u8;
+}
+function blobUrlOf(b64, mime) {
+  return URL.createObjectURL(new Blob([b64ToU8(b64)], { type: mime || 'application/octet-stream' }));
+}
+
+// === помощники: чистый base64 -> байты -> Blob ===
+function b64Clean(s) { return (s || '').replace(/[^A-Za-z0-9+/=]/g, ''); }
+function b64ToU8(s) {
+  const bin = atob(b64Clean(s));
+  const u8 = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+  return u8;
+}
+
 async function togglePlay(id, ref, btn, label, name) {
   if (playingId === id) {
     audioPlayer.pause();
@@ -1660,21 +1680,20 @@ async function togglePlay(id, ref, btn, label, name) {
     const b64 = await resolveMedia(ref);
     const sniffed = sniffMediaMime(b64);
     const ext = mediaMime(name, '');
-    const candidates = [sniffed.mime, ext, 'audio/mpeg', 'audio/mp4', 'audio/ogg', 'audio/wav', 'audio/webm', 'audio/flac'].filter(Boolean);
+    const candidates = [sniffed.mime, ext, 'audio/mpeg', 'audio/mp4', 'audio/aac', 'audio/ogg', 'audio/wav', 'audio/webm', 'audio/flac'].filter(Boolean);
+    const bytes = b64ToU8(b64);
     for (const mime of candidates) {
-      if (audioPlayer.canPlayType(mime) === '') continue;
       try {
-        audioPlayer.src = binaryToBlobUrl(b64, mime);
+        audioPlayer.src = URL.createObjectURL(new Blob([bytes], { type: mime }));
         await audioPlayer.play();
         playingId = id;
         btn.textContent = '■ ' + label;
         audioPlayer.onended = () => { playingId = ''; btn.textContent = label; };
         return;
-      } catch (e) {}
+      } catch (e) { console.warn('mime failed:', mime, e); }
     }
-    // последний шанс: декодируем через Web Audio — не зависит от контейнера
+    // последний шанс: Web Audio — не зависит от контейнера
     try {
-      const bytes = base64ToBytes(b64);
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       const buf = await audioCtx.decodeAudioData(bytes.buffer.slice(0));
       const src = audioCtx.createBufferSource();
@@ -1686,9 +1705,10 @@ async function togglePlay(id, ref, btn, label, name) {
       btn.textContent = '■ ' + label;
       src.onended = () => { bufferSource = null; playingId = ''; btn.textContent = label; };
       return;
-    } catch (e) {}
+    } catch (e) { console.warn('webaudio failed:', e); }
     offerDownload(b64, name, sniffed.mime || ext || 'audio/mpeg');
   } catch (e) {
+    console.error('togglePlay error:', e);
     toast('Ошибка воспроизведения: ' + e.message);
   }
 }
@@ -1702,21 +1722,22 @@ async function playVideo(ref, name) {
   overlay.appendChild(video);
   overlay.style.display = 'flex';
   toast('Загрузка видео…');
-   try {
+  try {
     const b64 = await resolveMedia(ref);
     const sniffed = sniffMediaMime(b64);
     const candidates = [sniffed.mime, mediaMime(name, ''), 'video/mp4', 'video/webm', 'video/quicktime', 'video/3gpp'].filter(Boolean);
+    const bytes = b64ToU8(b64);
     for (const mime of candidates) {
-      if (video.canPlayType(mime) === '') continue;
       try {
-        video.src = binaryToBlobUrl(b64, mime);
+        video.src = URL.createObjectURL(new Blob([bytes], { type: mime }));
         await video.play();
         return;
-      } catch (e) {}
+      } catch (e) { console.warn('video mime failed:', mime, e); }
     }
     clearNode(overlay);
     offerDownload(b64, name, candidates[0] || 'video/mp4');
   } catch (e) {
+    console.error('playVideo error:', e);
     toast('Ошибка видео: ' + e.message);
   }
 }
