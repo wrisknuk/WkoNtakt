@@ -99,3 +99,20 @@ input:focus, textarea:focus, select:focus { border-color: #9db8d4; }
 /* ===== логотип ===== */
 .brand { display: inline-block; font-weight: 700; font-size: 17px; letter-spacing: .2px; }
 .logo-img { width: 24px; height: 24px; border-radius: 4px; object-fit: cover; vertical-align: middle; margin-right: 7px; }
+
+/* === Тема === */
+:root {
+  --bg: #edeef0;      --card: #ffffff;  --text: #000000;  --muted: #777777;
+  --link: #2A5885;    --accent: #5181B8; --border: #dce1e6; --input: #ffffff;
+}
+body.dark {
+  --bg: #141414;      --card: #1f1f21;  --text: #e8e8e8;  --muted: #9a9a9a;
+  --link: #71aaeb;    --accent: #4a76a8; --border: #333333; --input: #2a2a2e;
+}
+body { background: var(--bg); color: var(--text); }
+.card { background: var(--card); }
+.dark, .small.dark, .muted { color: var(--muted) !important; }
+.pname, a { color: var(--link); }
+.btn { background: var(--accent); }
+.btn.gray { background: var(--card); color: var(--text); border: 1px solid var(--border); }
+input, textarea { background: var(--input); color: var(--text); border: 1px solid var(--border); }
