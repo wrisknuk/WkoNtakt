@@ -4,7 +4,9 @@ import { putUser } from "./users.js";
 import { USERNAME_RE } from "./config.js";
 import { normalizeHandle, changeMyUsername } from "./usernames.js";
 import { $, h, avatar, toast, errText, compressImage } from "./utils.js";
+import { rawOf } from "./media.js";
 
+// picked — data URL для предпросмотра; в базу уходит голый base64 (формат приложения)
 let picked = "";
 
 function renderMe() {
@@ -35,8 +37,11 @@ async function save() {
       if (!USERNAME_RE.test(un)) { $("#pErr").textContent = "Юзернейм: 3–32 символа, латиница, цифры и _, начинается с буквы"; return; }
       if (!(await changeMyUsername(un))) return;
     }
-    await updateDoc(doc(db, "users", state.me.uid), { name, status, avatar: picked });
-    state.me = { ...state.me, name, status, avatar: picked };
+    // rawOf отрезает префикс data:image/...;base64, — в базе голый base64, как пишет приложение.
+    // Если это уже голый base64 или пустая строка, он пройдёт насквозь без изменений.
+    const avatarToSave = rawOf(picked);
+    await updateDoc(doc(db, "users", state.me.uid), { name, status, avatar: avatarToSave });
+    state.me = { ...state.me, name, status, avatar: avatarToSave };
     putUser(state.me);
     bus.emit("me:changed");
     bus.emit("chats:render");
