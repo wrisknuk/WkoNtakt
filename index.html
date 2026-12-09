@@ -768,8 +768,9 @@ async function downloadFile(fileId) {
 // Универсально: base64 или метка "chunk:id" — как resolveMedia в PikApi
 async function resolveMedia(ref) {
   if (!ref) return '';
-  const s = String(ref);
+  let s = String(ref);
   if (s.startsWith('chunk:')) return await downloadFile(s.slice(6));
+  if (s.startsWith('data:')) { const i = s.indexOf(','); if (i >= 0) return s.slice(i + 1); }
   return cleanB64(s);
 }
 
@@ -1157,26 +1158,62 @@ function extOf(name) {
   return name.slice(name.lastIndexOf('.') + 1).toLowerCase();
 }
 
-function mediaMime(name, fallback) {
-  return MIME_BY_EXT[extOf(name)] || fallback;
+// определяем настоящий формат по первым байтам файла
+function sniffMediaMime(b64) {
+  const s = cleanB64(b64);
+  if (s.length < 16) return { mime: '', kind: '' };
+  let bin;
+  try { bin = atob(s.slice(0, 64)); } catch (e) { return { mime: '', kind: '' }; }
+  const tag = (a, z) => bin.slice(a, z);
+  if (tag(0, 6) === '#!AMR') return { mime: 'audio/amr', kind: 'amr' };
+  if (tag(4, 8) === 'ftyp') {
+    const brand = tag(8, 12);
+    if (brand === 'M4A ') return { mime: 'audio/mp4', kind: 'audio' };
+    if (brand.indexOf('3g') === 0) return { mime: 'video/3gpp', kind: 'amr3gp' };
+    return { mime: brand === 'qt  ' ? 'video/quicktime' : 'video/mp4', kind: 'video' };
+  }
+  if (tag(0, 4) === 'OggS') return { mime: 'audio/ogg', kind: 'audio' };
+  if (tag(0, 4) === 'fLaC') return { mime: 'audio/flac', kind: 'audio' };
+  if (tag(0, 4) === 'RIFF' && tag(8, 12) === 'WAVE') return { mime: 'audio/wav', kind: 'audio' };
+  if (bin.charCodeAt(0) === 0x1A && bin.charCodeAt(1) === 0x45 && bin.charCodeAt(2) === 0xDF) {
+    return { mime: 'audio/webm', kind: 'audio' };
+  }
+  if (tag(0, 3) === 'ID3' || bin.charCodeAt(0) === 0xFF) return { mime: 'audio/mpeg', kind: 'audio' };
+  return { mime: '', kind: '' };
+}
+
+function base64ToBytes(b64) {
+  const s = cleanB64(b64);
+  const bytes = new Uint8Array(s.length);
+  for (let i = 0; i < s.length; i++) bytes[i] = s.charCodeAt(i);
+  return bytes;
 }
 
 // Запасной выход: если браузер не умеет формат — даём скачать файл
 function offerDownload(b64, name, mime) {
+  const s = cleanB64(b64);
+  let hexHead = '';
+  try {
+    const head = atob(s.slice(0, 24));
+    const arr = [];
+    for (let i = 0; i < head.length; i++) arr.push(('0' + head.charCodeAt(i).toString(16)).slice(-2));
+    hexHead = arr.join(' ');
+  } catch (e) {}
+  const sizeKb = Math.round(s.length * 3 / 4 / 1024);
   const box = el('div');
-  box.appendChild(el('div', 'small',
-    'Браузер не умеет проигрывать этот формат (' + esc(name || 'файл') + '). Скачайте его — он откроется на устройстве.'));
+  box.appendChild(el('div', 'small', 'Не удалось проиграть «' + esc(name || 'файл') + '» (~' + sizeKb + ' КБ).'));
+  if (hexHead) box.appendChild(el('div', 'small', 'Начало файла: ' + hexHead));
   const link = document.createElement('a');
-  link.href = binaryToBlobUrl(b64, mime);
+  link.href = binaryToBlobUrl(s, mime || 'application/octet-stream');
   link.download = name || 'file';
   link.textContent = '⬇ Скачать файл';
   link.className = 'btn gray';
   link.style.cssText = 'display:inline-block;margin-top:10px;text-decoration:none';
   box.appendChild(link);
-  modal('Медиафайл', box, [{ t: 'Закрыt' }]);
-}
+  modal('Медиафайл', box, [{ t: 'Закрыть' }]);
+  }
 
-function renderMessageRow(m) {
+  function renderMessageRow(m) {
   const row = el('div', 'mrow' + (m.mine ? ' mine' : ''));
 
   if (!m.mine) {
@@ -1598,27 +1635,55 @@ function playButton(id, ref, label, name) {
   return b;
 }
 
+let audioCtx = null;
+let bufferSource = null;
+
+function stopBuffer() {
+  if (bufferSource) { try { bufferSource.stop(); } catch (e) {} bufferSource = null; }
+}
+
 async function togglePlay(id, ref, btn, label, name) {
   if (playingId === id) {
     audioPlayer.pause();
+    stopBuffer();
     playingId = '';
     btn.textContent = label;
     return;
   }
   audioPlayer.pause();
+  stopBuffer();
   try {
     const b64 = await resolveMedia(ref);
-    const mime = mediaMime(name, 'audio/mpeg');
-    audioPlayer.onerror = () => {
-      playingId = '';
-      btn.textContent = label;
-      offerDownload(b64, name, mime);
-    };
-    audioPlayer.src = binaryToBlobUrl(b64, mime);
-    await audioPlayer.play();
-    playingId = id;
-    btn.textContent = '■ ' + label;
-    audioPlayer.onended = () => { playingId = ''; btn.textContent = label; };
+    const sniffed = sniffMediaMime(b64);
+    const ext = mediaMime(name, '');
+    const candidates = [sniffed.mime, ext, 'audio/mpeg', 'audio/mp4', 'audio/ogg', 'audio/wav', 'audio/webm', 'audio/flac'].filter(Boolean);
+    for (const mime of candidates) {
+      if (audioPlayer.canPlayType(mime) === '') continue;
+      try {
+        audioPlayer.src = binaryToBlobUrl(b64, mime);
+        await audioPlayer.play();
+        playingId = id;
+        btn.textContent = '■ ' + label;
+        audioPlayer.onended = () => { playingId = ''; btn.textContent = label; };
+        return;
+      } catch (e) {}
+    }
+    // последний шанс: декодируем через Web Audio — не зависит от контейнера
+    try {
+      const bytes = base64ToBytes(b64);
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const buf = await audioCtx.decodeAudioData(bytes.buffer.slice(0));
+      const src = audioCtx.createBufferSource();
+      src.buffer = buf;
+      src.connect(audioCtx.destination);
+      src.start();
+      bufferSource = src;
+      playingId = id;
+      btn.textContent = '■ ' + label;
+      src.onended = () => { bufferSource = null; playingId = ''; btn.textContent = label; };
+      return;
+    } catch (e) {}
+    offerDownload(b64, name, sniffed.mime || ext || 'audio/mpeg');
   } catch (e) {
     toast('Ошибка воспроизведения: ' + e.message);
   }
@@ -1633,14 +1698,20 @@ async function playVideo(ref, name) {
   overlay.appendChild(video);
   overlay.style.display = 'flex';
   toast('Загрузка видео…');
-  try {
+   try {
     const b64 = await resolveMedia(ref);
-    const mime = mediaMime(name, 'video/mp4');
-    video.onerror = () => {
-      clearNode(overlay);
-      offerDownload(b64, name, mime);
-    };
-    video.src = binaryToBlobUrl(b64, mime);
+    const sniffed = sniffMediaMime(b64);
+    const candidates = [sniffed.mime, mediaMime(name, ''), 'video/mp4', 'video/webm', 'video/quicktime', 'video/3gpp'].filter(Boolean);
+    for (const mime of candidates) {
+      if (video.canPlayType(mime) === '') continue;
+      try {
+        video.src = binaryToBlobUrl(b64, mime);
+        await video.play();
+        return;
+      } catch (e) {}
+    }
+    clearNode(overlay);
+    offerDownload(b64, name, candidates[0] || 'video/mp4');
   } catch (e) {
     toast('Ошибка видео: ' + e.message);
   }
