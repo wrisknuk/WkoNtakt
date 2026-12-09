@@ -1334,7 +1334,7 @@ function attachMenu(ctx) {
       else if (label.startsWith('Аудио')) pickMedia('audio');
       else if (label.startsWith('Видео')) pickMedia('video');
       else if (label.startsWith('Голосовое')) startRecording();
-      else if (label === 'Опрос') pollDialog();
+      else if (label === 'Опрос') { pollDialog(); return false; }
       else toggleStickerPanel();
     }
   })));
