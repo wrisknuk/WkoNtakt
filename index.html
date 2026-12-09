@@ -2233,14 +2233,26 @@ function channelPostDialog() {
   box.innerHTML =
     '<textarea id="cText" rows="3" placeholder="Текст поста"></textarea>' +
     '<div class="ahint" id="cHint" style="display:none"></div>' +
+    '<div id="cPollBox" style="display:none;margin-top:8px">' +
+    '<div class="frow"><input id="cPollQ" placeholder="Вопрос опроса"></div>' +
+    '<div class="frow"><textarea id="cPollO" rows="3" placeholder="Варианты через запятую или с новой строки (от 2 до 6)"></textarea></div>' +
+    '</div>' +
     '<div class="row" style="margin-top:8px">' +
     '<button class="btn gray" onclick="attachMenu(\'channel\')">📎</button>' +
-    '<button class="btn gray" onclick="pollDialog()">📊</button></div>';
+    '<button class="btn gray" onclick="toggleChannelPoll()">📊 Опрос</button></div>';
   modal('Публикация в канале', box, [
     {
       t: 'Опубликовать', pri: true,
       cb: async () => {
         const text = $('cText').value.trim();
+        const pollQ = $('cPollQ') ? $('cPollQ').value.trim() : '';
+        const pollO = $('cPollO')
+          ? $('cPollO').value.split(/\n|,/).map(s => s.trim()).filter(Boolean).slice(0, 6)
+          : [];
+        if (pollQ && pollO.length >= 2) {
+          if (!pending) pending = newPending();
+          pending.poll = { q: pollQ, opts: pollO };
+        }
         if (!text && !pending.images.length && !pending.voice && !pending.audio && !pending.video && !pending.poll) {
           toast('Пусто — нечего публиковать');
           return false;
@@ -2273,6 +2285,11 @@ function channelPostDialog() {
     },
     { t: 'Отмена', cb: () => { pending = null; } }
   ]);
+}
+
+function toggleChannelPoll() {
+  const b = $('cPollBox');
+  if (b) b.style.display = b.style.display === 'none' ? 'block' : 'none';
 }
 
 // ============================================================
