@@ -116,3 +116,9 @@ body { background: var(--bg); color: var(--text); }
 .btn { background: var(--accent); }
 .btn.gray { background: var(--card); color: var(--text); border: 1px solid var(--border); }
 input, textarea { background: var(--input); color: var(--text); border: 1px solid var(--border); }
+
+/* === Настройки === */
+html { --msg-font: 15px; }
+body { font-size: 100%; }
+.msg-bubble, .msg-text { font-size: var(--msg-font); }
+input[type=range] { width: 100%; }
