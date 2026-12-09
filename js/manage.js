@@ -1,5 +1,4 @@
 import { db, doc, collection, getDocs, query, limit, updateDoc, writeBatch } from "./firebase.js";
-import { gdb } from "./groupsFirebase.js";
 import { state, bus } from "./state.js";
 import { h, avatar, toast, errText, compressImage } from "./utils.js";
 import { USERNAME_RE } from "./config.js";
@@ -90,12 +89,12 @@ async function save(btn) {
   finally { btn.disabled = false; }
 }
 
-async function wipeMessages(dbx, col, id) {
-  const ref = collection(dbx, col, id, "messages");
+async function wipeMessages(col, id) {
+  const ref = collection(db, col, id, "messages");
   for (;;) {
     const s = await getDocs(query(ref, limit(15)));
     if (s.empty) return;
-    const b = writeBatch(dbx);
+    const b = writeBatch(db);
     s.docs.forEach((d) => b.delete(d.ref));
     await b.commit();
   }
@@ -104,24 +103,22 @@ async function wipeMessages(dbx, col, id) {
 async function removeChat(id) {
   const c = state.chats.get(id);
   if (!c) return;
-  const channel = c.type === "channel", group = c.type === "group";
+  const channel = c.type === "channel";
   const text = channel ? `Удалить канал «${c.name}»? Он исчезнет у всех подписчиков вместе со всеми публикациями. Это нельзя отменить.`
-    : group ? `Удалить группу «${c.name}»? Она исчезнет у всех участников вместе со всей перепиской. Это нельзя отменить.`
     : "Удалить этот личный чат? Переписка исчезнет и у вас, и у собеседника. Это нельзя отменить.";
   if (!confirm(text)) return;
 
-  const dbx = group ? gdb : db, col = group ? "groups" : "chats";
   bus.emit("chat:close");
   toast("Удаляю…");
   try {
-    await wipeMessages(dbx, col, id);
-    const b = writeBatch(dbx);
-    b.delete(doc(dbx, col, id));
+    await wipeMessages("chats", id);
+    const b = writeBatch(db);
+    b.delete(doc(db, "chats", id));
     if (channel && c.handle) b.delete(doc(db, "usernames", c.handle));
     await b.commit();
     state.chats.delete(id);
     bus.emit("chats:render");
-    toast(channel ? "Канал удалён" : group ? "Группа удалена" : "Чат удалён");
+    toast(channel ? "Канал удалён" : "Чат удалён");
   } catch (e) { toast(errText(e)); }
 }
 
