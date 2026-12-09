@@ -3,9 +3,11 @@ import {
   onSnapshot, serverTimestamp, writeBatch
 } from "./firebase.js";
 import { state, bus } from "./state.js";
-import { $, h, avatar, toast, errText, compressImage } from "./utils.js";
+import { $, h, avatar, toast, errText, compressImage, ts, dataUrl } from "./utils.js";
 import { putUser } from "./users.js";
 import { openViewer } from "./viewer.js";
+import { resolveMedia, imgSrc, rawOf } from "./media.js";
+import { membersOf } from "./dialogs.js";
 
 let unsub = null;
 
@@ -13,8 +15,9 @@ const stop = () => { unsub?.(); unsub = null; };
 const setNav = (id) => ["navMessages", "navRecs", "navWall"].forEach((x) => $("#" + x)?.classList.toggle("on", x === id));
 
 export function when(t) {
-  if (!t || !t.toDate) return "только что";
-  const d = t.toDate(), n = new Date();
+  const ms = ts(t);
+  if (!ms) return "только что";
+  const d = new Date(ms), n = new Date();
   const hm = d.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
   const day = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
   const diff = Math.round((day(n) - day(d)) / 864e5);
@@ -44,7 +47,8 @@ async function writeTo(uid) {
     if (!state.chats.has(id)) {
       const ref = doc(db, "chats", id), s = await getDoc(ref);
       if (!s.exists()) {
-        const data = { type: "direct", members: [state.me.uid, uid], lastMessage: null, createdAt: serverTimestamp(), updatedAt: serverTimestamp() };
+        // формат приложения: участники — карта {uid: true}, иначе чат не попадёт в список диалогов
+        const data = { type: "direct", members: { [state.me.uid]: true, [uid]: true }, lastMessage: null, createdAt: serverTimestamp(), updatedAt: serverTimestamp() };
         await setDoc(ref, data);
         state.chats.set(id, { id, ...data, updatedAt: null });
       } else state.chats.set(id, { id, ...s.data() });
@@ -110,7 +114,8 @@ function build(box, body, u, prevId) {
   drawStatus();
 
   const info = [["Юзернейм", "@" + u.username]];
-  if (u.createdAt?.toDate) info.push(["На сайте с", u.createdAt.toDate().toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric" })]);
+  // дата бывает числом (формат приложения) и Timestamp — оба формата
+  if (ts(u.createdAt)) info.push(["На сайте с", new Date(ts(u.createdAt)).toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric" })]);
 
   const card = h("div", { class: "wall-card" },
     h("div", { class: "wall-ava" }, avatar(u.avatar, u.name, 120)),
@@ -121,7 +126,7 @@ function build(box, body, u, prevId) {
       isMe
         ? h("button", { class: "btn", type: "button", onclick: () => $("#navProfile").click() }, "Редактировать профиль")
         : h("button", { class: "btn", type: "button", onclick: () => writeTo(u.uid) }, "Отправить сообщение")));
-  if (u.avatar) card.querySelector(".av").style.cursor = "zoom-in", card.querySelector(".av").addEventListener("click", () => openViewer(u.avatar));
+  if (u.avatar) card.querySelector(".av").style.cursor = "zoom-in", card.querySelector(".av").addEventListener("click", () => openViewer(dataUrl(u.avatar)));
 
   const count = h("span", { class: "wall-count" });
   const list = h("div", { class: "wall-list" });
@@ -134,7 +139,7 @@ function build(box, body, u, prevId) {
     const file = h("input", { type: "file", accept: "image/*", hidden: "" });
     const drawPending = () => {
       slot.replaceChildren();
-      if (pending) slot.append(h("img", { src: pending, alt: "" }), h("button", { class: "link", type: "button", onclick: () => { pending = null; drawPending(); } }, "Убрать фото"));
+      if (pending) slot.append(h("img", { src: imgSrc(pending), alt: "" }), h("button", { class: "link", type: "button", onclick: () => { pending = null; drawPending(); } }, "Убрать фото"));
     };
     file.addEventListener("change", async (e) => {
       const f = e.target.files[0]; e.target.value = "";
@@ -147,7 +152,8 @@ function build(box, body, u, prevId) {
       if (!text && !image) return;
       send.disabled = true;
       try {
-        await addDoc(collection(db, "users", u.uid, "wall"), { authorId: state.me.uid, text, image: image || null, createdAt: serverTimestamp() });
+        // в базу пишем голый base64, как в приложении
+        await addDoc(collection(db, "users", u.uid, "wall"), { authorId: state.me.uid, text, image: image ? rawOf(image) : null, createdAt: serverTimestamp() });
         ta.value = ""; pending = null; drawPending();
       } catch (e) { toast(errText(e)); }
       finally { send.disabled = false; }
@@ -164,11 +170,17 @@ function build(box, body, u, prevId) {
     if (!docs.length) { list.append(h("div", { class: "empty", text: isMe ? "На вашей стене пока пусто. Напишите первую запись!" : "На стене пока нет записей" })); return; }
     for (const d of docs) {
       const p = d.data();
+      // фото из приложения — голый base64 или ссылка на чанк: сначала resolve, потом data:URL
+      const picBox = p.image ? h("div") : null;
+      if (p.image) resolveMedia(p.image).then((raw) => {
+        const url = imgSrc(raw);
+        picBox.replaceChildren(h("img", { class: "wall-post-pic", src: url, alt: "Фото", onclick: () => openViewer(url) }));
+      }).catch(() => {});
       list.append(h("div", { class: "wall-post" },
         avatar(u.avatar, u.name, 44),
         h("div", { class: "wall-post-body" },
           h("div", { class: "wall-post-name", text: u.name }),
-          p.image ? h("img", { class: "wall-post-pic", src: p.image, alt: "Фото", onclick: () => openViewer(p.image) }) : null,
+          picBox,
           p.text ? h("div", { class: "wall-post-txt", text: p.text }) : null,
           h("div", { class: "wall-post-foot" },
             h("span", { text: when(p.createdAt) }),
@@ -201,7 +213,8 @@ export function initWall() {
       const c = state.chats.get(state.currentId);
       if (c && c.type === "direct") {
         e.stopPropagation();
-        openWall({ uid: c.members.find((x) => x !== state.me.uid) || state.me.uid });
+        // участники бывают картой (приложение) и массивом (веб) — membersOf понимает оба
+        openWall({ uid: membersOf(c).find((x) => x !== state.me.uid) || state.me.uid });
         return;
       }
     }
