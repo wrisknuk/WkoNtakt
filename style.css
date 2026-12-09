@@ -100,25 +100,67 @@ input:focus, textarea:focus, select:focus { border-color: #9db8d4; }
 .brand { display: inline-block; font-weight: 700; font-size: 17px; letter-spacing: .2px; }
 .logo-img { width: 24px; height: 24px; border-radius: 4px; object-fit: cover; vertical-align: middle; margin-right: 7px; }
 
-/* === Тема === */
+/* ===== Тема: переменные ===== */
 :root {
   --bg: #edeef0;      --card: #ffffff;  --text: #000000;  --muted: #777777;
   --link: #2A5885;    --accent: #5181B8; --border: #dce1e6; --input: #ffffff;
+  --hover: #eef1f5;   --bubble: #ffffff; --bubble-mine: #d9e7f7;
 }
 body.dark {
   --bg: #141414;      --card: #1f1f21;  --text: #e8e8e8;  --muted: #9a9a9a;
   --link: #71aaeb;    --accent: #4a76a8; --border: #333333; --input: #2a2a2e;
+  --hover: #2a2a2e;   --bubble: #2a2a2e; --bubble-mine: #324a63;
 }
-body { background: var(--bg); color: var(--text); }
-.card { background: var(--card); }
-.dark, .small.dark, .muted { color: var(--muted) !important; }
-.pname, a { color: var(--link); }
-.btn { background: var(--accent); }
-.btn.gray { background: var(--card); color: var(--text); border: 1px solid var(--border); }
-input, textarea { background: var(--input); color: var(--text); border: 1px solid var(--border); }
 
-/* === Настройки === */
+body { background: var(--bg); color: var(--text); }
+
+/* все карточки и белые блоки через переменные */
+.card, .mbox, #stories, .spn, .comp, .ahint, #drawer { background: var(--card); }
+.ch-item { background: var(--card); }
+.mbox, #stories, .card { border: 1px solid var(--border); }
+
+.dark, .small, .muted, .ptime, .meta { color: var(--muted); }
+.pname, a, .blue, .ahint { color: var(--link); }
+
+.btn { background: var(--accent); }
+.btn.gray, .mbs button { background: var(--hover); color: var(--link); border: 1px solid var(--border); }
+.mbs button.pri { background: var(--accent); color: #fff; border: none; }
+
+input, textarea, select { background: var(--input); color: var(--text); border: 1px solid var(--border); }
+
+/* drawer */
+#drawer .dn:hover { background: var(--hover); }
+#drawer .dn { color: var(--text); }
+#drawer .uinfo { border-bottom-color: var(--border); }
+
+/* чат */
+#msgList { background: var(--bg); }
+.bub { background: var(--bubble); border-color: var(--border); font-size: var(--msg-font); }
+.mrow.mine .bub { background: var(--bubble-mine); border-color: var(--border); }
+.meta { font-size: var(--msg-font-meta, 11px); }
+.quote { background: rgba(81,129,184,.12); border-left-color: var(--link); color: var(--link); }
+.react button, .poll-opt, .stadd, .sgrid img { background: var(--hover); }
+.react button.mine, .poll-opt.mine { background: var(--bubble-mine); border: 1px solid var(--link); }
+.comp, .spn { border-top-color: var(--border); }
+#replyBar { background: var(--hover); color: var(--text); }
+
+/* список чатов */
+.ch-item:hover { background: var(--hover); }
+.ch-item { border-bottom-color: var(--border); }
+
+/* шапка в тёмной теме чуть темнее */
+body.dark .top { background: #3a5a7d; }
+
+/* модалка */
+#modal { background: rgba(0,0,0,.4); }
+
+/* ===== Настройки ===== */
 html { --msg-font: 15px; }
-body { font-size: 100%; }
-.msg-bubble, .msg-text { font-size: var(--msg-font); }
-input[type=range] { width: 100%; }
+input[type=range] { width: 100%; accent-color: var(--accent); }
+
+/* обои чата: подложка для фонового изображения */
+#msgList.wallpaper {
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+}
