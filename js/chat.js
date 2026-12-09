@@ -1,5 +1,5 @@
 import {
-  db, doc, collection, query, orderBy, limitToLast, onSnapshot, addDoc, updateDoc, serverTimestamp, arrayRemove
+  db, doc, collection, query, orderBy, limitToLast, onSnapshot, addDoc, updateDoc, setDoc, getDoc, serverTimestamp, arrayRemove
 } from "./firebase.js";
 import { state, bus } from "./state.js";
 import { $, h, avatar, fmtClock, fmtDay, toast, errText, compressImage, hueOf } from "./utils.js";
@@ -7,11 +7,12 @@ import { getUser, cachedUser } from "./users.js";
 import { chatInfo } from "./dialogs.js";
 import { openViewer } from "./viewer.js";
 import { toggleStickerPanel, createStickerNode } from "./stickers.js";
-import { storeBig } from "./media.js";
+import { storeBig, resolveMedia, rawOf, imgSrc } from "./media.js";
 
 let unsub = null;
 let pending = freshPending();
 let lastMsgs = [];
+const pollData = new Map(); // chatId__msgId -> {uid: номер варианта}
 
 const MAX_PHOTOS = 6;
 const MAX_MEDIA_BYTES = 5 * 1024 * 1024;
@@ -23,10 +24,11 @@ const ICON_MIC = '<svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0
 const svgEl = (s) => { const t = document.createElement("span"); t.innerHTML = s; return t.firstElementChild; };
 
 function freshPending() {
-  return { images: [], thumb: "", voice: null, audio: null, audioName: "", video: null, videoName: "", videoThumb: null, poll: null };
+  return { images: [], thumb: "", voice: null, voiceMime: "", audio: null, audioName: "", audioMime: "", video: null, videoName: "", videoMime: "", videoThumb: null, poll: null };
 }
 const pendingEmpty = () => !pending.images.length && !pending.voice && !pending.audio && !pending.video && !pending.poll;
-const clearPending = () => { pending = freshPending(); renderAttach(); };
+
+const dataUrlMime = (s) => (typeof s === "string" && s.startsWith("data:")) ? s.slice(5, s.indexOf(";")) : "";
 
 const readAsDataURL = (f) => new Promise((res, rej) => {
   const r = new FileReader();
@@ -103,11 +105,21 @@ function finishRecording(keep) {
       const blob = new Blob(chunks, { type: chunks[0]?.type || "audio/webm" });
       if (blob.size > MAX_MEDIA_BYTES) { toast("Голосовое получилось слишком длинным"); return; }
       pending.voice = await blobToDataUrl(blob);
+      pending.voiceMime = blob.type || "audio/webm";
       renderAttach();
     } catch (e) { toast(e.message); }
   };
   rec.stop();
 }
+
+// mime аудио по имени файла (для сообщений из приложения, где mime не записан)
+const audioMimeOf = (name) => {
+  const n = (name || "").toLowerCase();
+  if (n.endsWith(".ogg") || n.endsWith(".opus")) return "audio/ogg";
+  if (n.endsWith(".wav")) return "audio/wav";
+  if (n.endsWith(".aac") || n.endsWith(".m4a") || n.endsWith(".mp4")) return "audio/mp4";
+  return "audio/mpeg";
+};
 
 // ===== чат =====
 function senderOf(c, m) {
@@ -251,9 +263,9 @@ function renderAttach() {
   const wrap = h("div", { class: "chips" });
   const chip = (label, clear) => h("div", { class: "chip" }, h("span", { text: label }), h("button", { class: "chip-x", text: "✕", onclick: clear }));
   if (pending.images.length) wrap.append(chip(`Фото ${pending.images.length}/${MAX_PHOTOS}`, () => { pending.images = []; pending.thumb = ""; renderAttach(); }));
-  if (pending.voice) wrap.append(chip("Голосовое сообщение", () => { pending.voice = null; renderAttach(); }));
-  if (pending.audio) wrap.append(chip("Аудио: " + pending.audioName, () => { pending.audio = null; renderAttach(); }));
-  if (pending.video) wrap.append(chip("Видео: " + pending.videoName, () => { pending.video = null; pending.videoName = ""; pending.videoThumb = null; renderAttach(); }));
+  if (pending.voice) wrap.append(chip("Голосовое сообщение", () => { pending.voice = null; pending.voiceMime = ""; renderAttach(); }));
+  if (pending.audio) wrap.append(chip("Аудио: " + pending.audioName, () => { pending.audio = null; pending.audioMime = ""; renderAttach(); }));
+  if (pending.video) wrap.append(chip("Видео: " + pending.videoName, () => { pending.video = null; pending.videoName = ""; pending.videoMime = ""; pending.videoThumb = null; renderAttach(); }));
   if (pending.poll) wrap.append(chip("Опрос: " + pending.poll.q, () => { pending.poll = null; renderAttach(); }));
   slot.replaceChildren(wrap);
 }
@@ -267,6 +279,32 @@ function previewText(sticker, text) {
   if (pending.images.length > 1) return `Фото (${pending.images.length})`;
   if (pending.images.length) return "Фото";
   return text.slice(0, 120);
+}
+
+// ===== опросы: голоса в pollVotes/{scopeId}__{msgId}, как в приложении =====
+async function hydratePolls(c) {
+  const targets = lastMsgs.filter((m) => m.pollQuestion && m.pollOptions);
+  const missing = targets.filter((m) => !pollData.has(c.id + "__" + m.id));
+  if (!missing.length) return;
+  await Promise.all(missing.map(async (m) => {
+    try {
+      const s = await getDoc(doc(db, "pollVotes", c.id + "__" + m.id));
+      pollData.set(c.id + "__" + m.id, s.exists() ? (s.data().votes || {}) : {});
+    } catch (e) { pollData.set(c.id + "__" + m.id, {}); }
+  }));
+  if (state.currentId === c.id) drawMessages();
+}
+
+async function votePoll(chatId, m, idx) {
+  const key = chatId + "__" + m.id;
+  const votes = { ...(pollData.get(key) || {}) };
+  if (votes[state.me.uid] === idx) return;
+  votes[state.me.uid] = idx;
+  try {
+    await setDoc(doc(db, "pollVotes", key), { scopeId: chatId, msgId: m.id, votes }, { merge: true });
+    pollData.set(key, votes);
+    drawMessages();
+  } catch (e) { toast(errText(e)); }
 }
 
 // ===== отрисовка =====
@@ -292,23 +330,26 @@ function drawMessages() {
     const pics = m.images?.length ? m.images : (m.image ? [m.image] : []);
     if (pics.length) {
       const wrap = h("div", { class: "m-imgs" });
-      for (const src of pics) wrap.append(h("img", { class: "m-pic", src, alt: "Фото", onclick: () => openViewer(src) }));
+      for (const src of pics) wrap.append(h("img", { class: "m-pic", src: imgSrc(src), alt: "Фото", onclick: () => openViewer(imgSrc(src)) }));
       body.append(wrap);
     }
-    if (m.voice) body.append(h("button", { class: "m-audio-btn", "data-label": "▶ Голосовое сообщение", onclick: (e) => toggleAudio(m.voice, e.currentTarget, "▶ Голосовое сообщение") }, "▶ Голосовое сообщение"));
+    if (m.voice) {
+      const label = "▶ Голосовое сообщение";
+      body.append(h("button", { class: "m-audio-btn", "data-label": label, onclick: (e) => playRef(m.voice, e.currentTarget, label, m.voiceMime || "audio/aac") }, label));
+    }
     if (m.audio) {
       const label = "▶ " + (m.audioName || "Аудио");
-      body.append(h("button", { class: "m-audio-btn", "data-label": label, onclick: (e) => toggleAudio(m.audio, e.currentTarget, label) }, label));
+      body.append(h("button", { class: "m-audio-btn", "data-label": label, onclick: (e) => playRef(m.audio, e.currentTarget, label, m.audioMime || audioMimeOf(m.audioName)) }, label));
     }
     if (m.video) {
       const thumb = m.videoThumb
-        ? h("div", { class: "m-video-thumb", onclick: () => playVideoOverlay(m.video, m.videoName) }, h("img", { src: m.videoThumb, alt: "Видео" }), h("span", { text: "▶" }))
-        : h("button", { class: "m-audio-btn", text: "▶ " + (m.videoName || "Видео"), onclick: () => playVideoOverlay(m.video, m.videoName) });
+        ? h("div", { class: "m-video-thumb", onclick: () => playVideoOverlay(m.video, m.videoName, m.videoMime) }, h("img", { src: imgSrc(m.videoThumb), alt: "Видео" }), h("span", { text: "▶" }))
+        : h("button", { class: "m-audio-btn", text: "▶ " + (m.videoName || "Видео"), onclick: () => playVideoOverlay(m.video, m.videoName, m.videoMime) });
       body.append(thumb);
     }
     if (m.pollQuestion && m.pollOptions) {
       body.append(h("div", { class: "m-poll-q", text: "📊 " + m.pollQuestion }));
-      const votes = m.pollVotes || {};
+      const votes = pollData.get(c.id + "__" + m.id) || {};
       const myVote = votes[state.me.uid];
       m.pollOptions.forEach((opt, i) => {
         const cnt = Object.values(votes).filter((v) => v === i).length;
@@ -330,42 +371,40 @@ function drawMessages() {
     prev = m; prevDate = d;
   }
   if (nearBottom) box.scrollTop = box.scrollHeight;
+  hydratePolls(c);
 }
 
-// ===== воспроизведение =====
+// ===== воспроизведение (чанковые файлы resolve'ятся на лету) =====
 let curAudio = null, curBtn = null;
 
-function toggleAudio(dataUrl, btn, label) {
+function playRef(ref, btn, label, mime) {
   if (curAudio && curBtn === btn) { curAudio.pause(); audioStop(); return; }
   if (curAudio) { curAudio.pause(); if (curBtn) curBtn.textContent = curBtn.dataset.label; }
-  curBtn = btn; curAudio = new Audio(dataUrl);
-  btn.textContent = "■ " + label.replace("▶ ", "");
-  curAudio.onended = audioStop;
-  curAudio.onerror = audioStop;
-  curAudio.play().catch(audioStop);
+  curBtn = btn;
+  resolveMedia(ref).then((raw) => {
+    if (curBtn !== btn) return;
+    curAudio = new Audio(imgSrc(raw, mime));
+    btn.textContent = "■ " + label.replace("▶ ", "");
+    curAudio.onended = audioStop;
+    curAudio.onerror = audioStop;
+    curAudio.play().catch(audioStop);
+  }).catch((e) => { audioStop(); toast(errText(e)); });
 }
 function audioStop() {
   if (curBtn) curBtn.textContent = curBtn.dataset.label;
   curAudio = null; curBtn = null;
 }
 
-function playVideoOverlay(dataUrl, name) {
+async function playVideoOverlay(ref, name, mime) {
+  let dataUrl;
+  try { dataUrl = imgSrc(await resolveMedia(ref), mime || "video/mp4"); }
+  catch (e) { toast(errText(e)); return; }
   const overlay = h("div", { class: "modal", onclick: (e) => { if (e.target === overlay) overlay.remove(); } },
     h("div", { class: "pop" },
       h("div", { class: "pop-head", text: name || "Видео" }),
       h("div", { class: "pop-body" }, h("video", { controls: true, autoplay: true, src: dataUrl })),
       h("div", { class: "pop-foot" }, h("button", { class: "btn light", text: "Закрыть", onclick: () => overlay.remove() }))));
   document.body.append(overlay);
-}
-
-// ===== голосование в опросе =====
-async function votePoll(chatId, m, idx) {
-  try {
-    const votes = { ...(m.pollVotes || {}) };
-    if (votes[state.me.uid] === idx) return;
-    votes[state.me.uid] = idx;
-    await updateDoc(doc(db, "chats", chatId, "messages", m.id), { pollVotes: votes });
-  } catch (e) { toast(errText(e)); }
 }
 
 // ===== отправка =====
@@ -376,18 +415,19 @@ async function sendMessage(sticker) {
   if (pendingEmpty() && !text && !sticker) return;
 
   const snap = pending;
+  // голый base64 (как в приложении) + mime отдельными полями для показа на сайте
   const msg = { senderId: state.me.uid, createdAt: serverTimestamp() };
   if (sticker) msg.sticker = sticker;
   if (text) msg.text = text;
   if (snap.images.length) {
-    msg.images = snap.images;
-    msg.image = snap.images[0];
-    if (snap.thumb) msg.thumb = snap.thumb;
+    msg.images = snap.images.map(rawOf);
+    msg.image = msg.images[0];
+    if (snap.thumb) msg.thumb = rawOf(snap.thumb);
   }
-  if (snap.voice) msg.voice = snap.voice;
-  if (snap.audio) { msg.audio = snap.audio; msg.audioName = snap.audioName; }
-  if (snap.video) { msg.video = snap.video; msg.videoName = snap.videoName; if (snap.videoThumb) msg.videoThumb = snap.videoThumb; }
-  if (snap.poll) { msg.pollQuestion = snap.poll.q; msg.pollOptions = snap.poll.options; msg.pollVotes = {}; }
+  if (snap.voice) { msg.voice = rawOf(snap.voice); if (snap.voiceMime) msg.voiceMime = snap.voiceMime; }
+  if (snap.audio) { msg.audio = rawOf(snap.audio); msg.audioName = snap.audioName; msg.audioMime = snap.audioMime; }
+  if (snap.video) { msg.video = rawOf(snap.video); msg.videoName = snap.videoName; msg.videoMime = snap.videoMime; if (snap.videoThumb) msg.videoThumb = rawOf(snap.videoThumb); }
+  if (snap.poll) { msg.pollQuestion = snap.poll.q; msg.pollOptions = snap.poll.options; }
   const prev = previewText(sticker, text);
 
   ta.value = ""; ta.style.height = "auto";
@@ -420,7 +460,7 @@ export function initChat() {
   bus.on("chat:close", closeChat);
   bus.on("chat:head", renderHead);
   bus.on("chats:updated", () => { if (state.currentId && state.chats.has(state.currentId)) renderHead(); });
-  bus.on("auth:out", () => { unsub?.(); unsub = null; pending = freshPending(); showPlaceholder(); $("#app").classList.remove("chat-open"); });
+  bus.on("auth:out", () => { unsub?.(); unsub = null; pending = freshPending(); pollData.clear(); showPlaceholder(); $("#app").classList.remove("chat-open"); });
 
   document.addEventListener("sticker:send", (e) => sendMessage(e.detail));
 
@@ -444,7 +484,9 @@ export function initChat() {
     if (f.size > MAX_MEDIA_BYTES) { toast("Аудио больше 5 МБ — выберите файл поменьше"); return; }
     try {
       toast("Загружаем аудио…");
-      pending.audio = await storeBig(await readAsDataURL(f));
+      pending.audio = await readAsDataURL(f);
+      pending.audioMime = dataUrlMime(pending.audio) || "audio/mpeg";
+      pending.audio = await storeBig(pending.audio); // storeBig возвращает raw или chunk:id
       pending.audioName = f.name;
       renderAttach();
     } catch (err) { toast(err.message); }
@@ -458,6 +500,7 @@ export function initChat() {
       toast("Готовим видео…");
       const dataUrl = await readAsDataURL(f);
       pending.videoThumb = await videoThumbOf(f);
+      pending.videoMime = dataUrlMime(dataUrl) || "video/mp4";
       pending.video = await storeBig(dataUrl);
       pending.videoName = f.name;
       renderAttach();
