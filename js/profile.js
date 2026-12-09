@@ -3,7 +3,6 @@ import { state, bus } from "./state.js";
 import { putUser } from "./users.js";
 import { USERNAME_RE } from "./config.js";
 import { normalizeHandle, changeMyUsername } from "./usernames.js";
-import { syncPerson } from "./groupsAuth.js";
 import { $, h, avatar, toast, errText, compressImage } from "./utils.js";
 
 let picked = "";
@@ -19,6 +18,7 @@ function open() {
   picked = state.me.avatar || "";
   $("#pName").value = state.me.name;
   $("#pUser").value = "@" + state.me.username;
+  $("#pStatus").value = state.me.status || "";
   $("#pErr").textContent = "";
   drawAvatar();
   $("#profileModal").classList.remove("hidden");
@@ -28,16 +28,16 @@ const close = () => $("#profileModal").classList.add("hidden");
 async function save() {
   const name = $("#pName").value.trim();
   if (!name) { $("#pErr").textContent = "Введите имя"; return; }
+  const status = $("#pStatus").value.trim().slice(0, 80);
   const un = normalizeHandle($("#pUser").value);
   try {
     if (un !== state.me.username) {
       if (!USERNAME_RE.test(un)) { $("#pErr").textContent = "Юзернейм: 3–32 символа, латиница, цифры и _, начинается с буквы"; return; }
       if (!(await changeMyUsername(un))) return;
     }
-    await updateDoc(doc(db, "users", state.me.uid), { name, avatar: picked });
-    state.me = { ...state.me, name, avatar: picked };
+    await updateDoc(doc(db, "users", state.me.uid), { name, status, avatar: picked });
+    state.me = { ...state.me, name, status, avatar: picked };
     putUser(state.me);
-    syncPerson(state.me);
     bus.emit("me:changed");
     bus.emit("chats:render");
     close();
