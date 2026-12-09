@@ -7,13 +7,12 @@ let modal = null, openId = null;
 
 function usernameOf(c) {
   if (c.type === "channel") return c.handle;
-  if (c.type === "group") return "";
   const otherId = c.members.find((x) => x !== state.me.uid) || state.me.uid;
   return cachedUser(otherId)?.username || "";
 }
 
 function infoOf(c) {
-  if (c.type === "channel" || c.type === "group") return { name: c.name, avatar: c.avatar };
+  if (c.type === "channel") return { name: c.name, avatar: c.avatar };
   const otherId = c.members.find((x) => x !== state.me.uid) || state.me.uid;
   const u = cachedUser(otherId);
   return { name: u?.name || "…", avatar: u?.avatar || "" };
@@ -45,9 +44,6 @@ function render() {
     if (c.about) body.append(...line("Описание", c.about));
     const n = c.members.length;
     body.append(...line("Подписчики", `${n} ${plural(n, "подписчик", "подписчика", "подписчиков")}`));
-  } else if (c.type === "group") {
-    const n = c.members.length;
-    body.append(...line("Участники", `${n} ${plural(n, "участник", "участника", "участников")}`));
   }
 }
 
