@@ -1,21 +1,16 @@
 import { db, collection, query, where, onSnapshot } from "./firebase.js";
-import { gdb } from "./groupsFirebase.js";
 import { state, bus } from "./state.js";
 import { $, h, avatar, fmtTime, ts, plural, toast, errText } from "./utils.js";
 import { getUser, cachedUser } from "./users.js";
 
-let unsubMain = null, unsubGroups = null;
-let mainChats = new Map(), groupChats = new Map();
+let unsubMain = null;
+let mainChats = new Map();
 const seen = new Set();
 
 export function chatInfo(c) {
   if (c.type === "channel") {
     const n = c.members.length;
     return { title: c.name, sub: `@${c.handle} · ${n} ${plural(n, "подписчик", "подписчика", "подписчиков")}`, avatar: c.avatar, channel: true };
-  }
-  if (c.type === "group") {
-    const n = c.members.length;
-    return { title: c.name, sub: `${n} ${plural(n, "участник", "участника", "участников")}`, avatar: c.avatar, group: true };
   }
   const otherId = c.members.find((x) => x !== state.me.uid) || state.me.uid;
   const u = cachedUser(otherId);
@@ -28,7 +23,7 @@ export function chatInfo(c) {
 
 function merge() {
   const old = state.chats;
-  const next = new Map([...mainChats, ...groupChats]);
+  const next = new Map(mainChats);
   next.forEach((_, id) => seen.add(id));
   let gone = false;
   if (state.currentId && old.has(state.currentId) && !next.has(state.currentId)) {
@@ -41,25 +36,13 @@ function merge() {
 }
 
 function listen() {
-  unsubMain?.(); unsubGroups?.();
-  mainChats = new Map(); groupChats = new Map();
+  unsubMain?.();
+  mainChats = new Map();
 
   unsubMain = onSnapshot(query(collection(db, "chats"), where("members", "array-contains", state.me.uid)), (snap) => {
     mainChats = new Map(snap.docs.map((d) => [d.id, { id: d.id, ...d.data() }]));
     merge();
   }, (e) => toast(errText(e)));
-
-  listenGroups();
-}
-
-function listenGroups() {
-  unsubGroups?.(); unsubGroups = null;
-  if (state.gUid) {
-    unsubGroups = onSnapshot(query(collection(gdb, "groups"), where("members", "array-contains", state.gUid)), (snap) => {
-      groupChats = new Map(snap.docs.map((d) => [d.id, { id: d.id, ...d.data(), type: "group" }]));
-      merge();
-    }, (e) => toast("Группы: " + errText(e)));
-  }
 }
 
 export function renderChats() {
@@ -77,8 +60,7 @@ export function renderChats() {
     const lm = c.lastMessage;
     if (lm) {
       const body = lm.text || (lm.image ? "Фото" : "");
-      if (c.type === "group") prev = (lm.senderId === state.gUid ? "Вы" : (lm.senderName || "Участник")) + ": " + body;
-      else prev = (lm.senderId === state.me.uid && !i.channel ? "Вы: " : "") + body;
+      prev = (lm.senderId === state.me.uid && !i.channel ? "Вы: " : "") + body;
     }
     list.append(
       h("button", { class: "dlg" + (c.id === state.currentId ? " on" : ""), onclick: () => bus.emit("chat:open", c.id) },
@@ -93,10 +75,9 @@ export function renderChats() {
 export function initDialogs() {
   bus.on("auth:in", listen);
   bus.on("auth:out", () => {
-    unsubMain?.(); unsubGroups?.(); unsubMain = unsubGroups = null;
-    mainChats = new Map(); groupChats = new Map(); seen.clear();
+    unsubMain?.(); unsubMain = null;
+    mainChats = new Map(); seen.clear();
     $("#dialogs").replaceChildren();
   });
   bus.on("chats:render", renderChats);
-  bus.on("groups:ready", listenGroups);
 }
