@@ -236,9 +236,10 @@ function renderFoot() {
     h("div", { id: "attachSlot" }),
     h("div", { class: "composer" }, ta,
       h("div", { class: "composer-bar" },
-        h("button", { class: "icon-btn", type: "button", title: "Прикрепить", onclick: attachMenu }, svgEl(ICON_CLIP)),
-        h("button", { class: "icon-btn", type: "button", title: "Стикеры", onclick: () => toggleStickerPanel($("#foot")) }, svgEl(ICON_SMILE)),
-        h("button", { class: "icon-btn", id: "micBtn", type: "button", title: "Голосовое сообщение", onclick: toggleRecording }, svgEl(ICON_MIC)),
+        h("div", { class: "composer-actions" },
+          h("button", { class: "icon-btn", type: "button", title: "Прикрепить", onclick: attachMenu }, svgEl(ICON_CLIP)),
+          h("button", { class: "icon-btn", type: "button", title: "Стикеры", onclick: () => toggleStickerPanel($("#foot")) }, svgEl(ICON_SMILE)),
+          h("button", { class: "icon-btn", id: "micBtn", type: "button", title: "Голосовое сообщение", onclick: toggleRecording }, svgEl(ICON_MIC))),
         h("button", { class: "btn", type: "button", onclick: () => sendMessage() }, "Отправить")))
   );
   renderAttach();
@@ -247,13 +248,14 @@ function renderFoot() {
 function renderAttach() {
   const slot = $("#attachSlot");
   if (!slot) return;
-  slot.replaceChildren();
+  const wrap = h("div", { class: "chips" });
   const chip = (label, clear) => h("div", { class: "chip" }, h("span", { text: label }), h("button", { class: "chip-x", text: "✕", onclick: clear }));
-  if (pending.images.length) slot.append(chip(`Фото ${pending.images.length}/${MAX_PHOTOS}`, () => { pending.images = []; pending.thumb = ""; renderAttach(); }));
-  if (pending.voice) slot.append(chip("Голосовое сообщение", () => { pending.voice = null; renderAttach(); }));
-  if (pending.audio) slot.append(chip("Аудио: " + pending.audioName, () => { pending.audio = null; renderAttach(); }));
-  if (pending.video) slot.append(chip("Видео: " + pending.videoName, () => { pending.video = null; pending.videoName = ""; pending.videoThumb = null; renderAttach(); }));
-  if (pending.poll) slot.append(chip("Опрос: " + pending.poll.q, () => { pending.poll = null; renderAttach(); }));
+  if (pending.images.length) wrap.append(chip(`Фото ${pending.images.length}/${MAX_PHOTOS}`, () => { pending.images = []; pending.thumb = ""; renderAttach(); }));
+  if (pending.voice) wrap.append(chip("Голосовое сообщение", () => { pending.voice = null; renderAttach(); }));
+  if (pending.audio) wrap.append(chip("Аудио: " + pending.audioName, () => { pending.audio = null; renderAttach(); }));
+  if (pending.video) wrap.append(chip("Видео: " + pending.videoName, () => { pending.video = null; pending.videoName = ""; pending.videoThumb = null; renderAttach(); }));
+  if (pending.poll) wrap.append(chip("Опрос: " + pending.poll.q, () => { pending.poll = null; renderAttach(); }));
+  slot.replaceChildren(wrap);
 }
 
 function previewText(sticker, text) {
