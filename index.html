@@ -2883,6 +2883,104 @@ $('etSearch').addEventListener('keydown', e => {
   if (e.key === 'Enter') startChat();
 });
 
+  // ===== Настройки =====
+function getSettings() {
+  return {
+    theme: localStorage.getItem('wk_theme') || 'light',
+    msgFont: parseInt(localStorage.getItem('wk_msgFont') || '15', 10),
+    uiScale: parseInt(localStorage.getItem('wk_uiScale') || '100', 10)
+  };
+}
+
+function applySettings() {
+  const s = getSettings();
+  document.body.classList.toggle('dark', s.theme === 'dark');
+  document.documentElement.style.setProperty('--msg-font', s.msgFont + 'px');
+  document.body.style.fontSize = s.uiScale + '%';
+  const b = document.getElementById('themeBtn');
+  if (b) b.textContent = s.theme === 'dark' ? '☀' : '🌙';
+}
+
+function setSetting(key, val) {
+  localStorage.setItem(key, val);
+  applySettings();
+  if (typeof rerender === 'function' && rerender) rerender();
+}
+
+// обои чатов: глобальная картинка, хранится локально
+function pickChatWall() {
+  const inp = document.createElement('input');
+  inp.type = 'file';
+  inp.accept = 'image/*';
+  inp.onchange = () => {
+    const f = inp.files[0];
+    if (!f) return;
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement('canvas');
+      const scale = Math.min(1, 640 / Math.max(img.width, img.height));
+      c.width = Math.round(img.width * scale);
+      c.height = Math.round(img.height * scale);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      try {
+        localStorage.setItem('wk_chatwall', c.toDataURL('image/jpeg', 0.55));
+        applyChatWallToOpen();
+        toast('Обои установлены');
+      } catch (e) { toast('Картинка слишком большая'); }
+    };
+    img.src = URL.createObjectURL(f);
+  };
+  inp.click();
+}
+
+function clearChatWall() {
+  localStorage.removeItem('wk_chatwall');
+  applyChatWallToOpen();
+  toast('Обои сброшены');
+}
+
+function applyChatWallToOpen() {
+  // подставьте id области сообщений вашего чата
+  const area = document.getElementById('messagesArea');
+  if (!area) return;
+  const url = localStorage.getItem('wk_chatwall');
+  area.style.backgroundImage = url ? 'url(' + url + ')' : '';
+  area.style.backgroundSize = 'cover';
+  area.style.backgroundPosition = 'center';
+  area.style.backgroundAttachment = 'fixed';
+}
+
+function settingsDialog() {
+  const s = getSettings();
+  const box = el('div');
+  box.innerHTML =
+    '<div class="frow"><label>Тема</label><br>' +
+    '<button class="btn gray" id="stTheme">' + (s.theme === 'dark' ? '☀ Светлая' : '🌙 Тёмная') + '</button></div>' +
+    '<div class="frow"><label>Размер текста в чатах: <b id="stFontLbl">' + s.msgFont + ' px</b></label>' +
+    '<input type="range" id="stFont" min="12" max="26" step="1" value="' + s.msgFont + '"></div>' +
+    '<div class="frow"><label>Масштаб интерфейса: <b id="stScaleLbl">' + s.uiScale + '%</b></label>' +
+    '<input type="range" id="stScale" min="80" max="140" step="5" value="' + s.uiScale + '"></div>' +
+    '<div class="frow"><label>Обои в чатах</label><br>' +
+    '<button class="btn gray" onclick="pickChatWall()">Выбрать обои</button> ' +
+    '<button class="btn gray" onclick="clearChatWall()">Сбросить обои</button></div>';
+  modal('Настройки', box, [
+    { t: 'Готово' }
+  ]);
+  $('stTheme').onclick = () => {
+    const t = document.body.classList.contains('dark') ? 'light' : 'dark';
+    setSetting('wk_theme', t);
+    $('stTheme').textContent = t === 'dark' ? '☀ Светлая' : '🌙 Тёмная';
+  };
+  $('stFont').oninput = (e) => {
+    $('stFontLbl').textContent = e.target.value + ' px';
+    setSetting('wk_msgFont', e.target.value);
+  };
+  $('stScale').oninput = (e) => {
+    $('stScaleLbl').textContent = e.target.value + '%';
+    setSetting('wk_uiScale', e.target.value);
+  };
+}
+
 (function autoLogin() {
   const saved = localStorage.getItem('wk_auth');
   if (!saved) return;
