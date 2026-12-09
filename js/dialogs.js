@@ -1,19 +1,28 @@
-import { db, collection, query, where, onSnapshot } from "./firebase.js";
+import { db, collection, query, where, onSnapshot, getDocs } from "./firebase.js";
 import { state, bus } from "./state.js";
 import { $, h, avatar, fmtTime, ts, plural, toast, errText } from "./utils.js";
 import { getUser, cachedUser } from "./users.js";
 
 let unsubMain = null;
-let mainChats = new Map();
+let mainChats = new Map();   // чаты из коллекции chats
+const chanChats = new Map(); // каналы из коллекции channels (формат приложения)
+const CH = "ch_";            // префикс, чтобы не путать каналы с чатами
 const seen = new Set();
 
-// Android-версия хранит участников картой {uid: true}, веб — массивом. Поддерживаем оба формата.
+// участники: приложение хранит карту {uid: true}, веб — массив. Поддерживаем оба формата
 export const membersOf = (c) => Array.isArray(c.members) ? c.members : Object.keys(c.members || {});
+// подписчики канала: поле subscribers — карта {uid: true}
+export const subsOf = (c) => Array.isArray(c.subscribers) ? c.subscribers : Object.keys(c.subscribers || {});
+export const isChannel = (c) => c.type === "channel";
+// нормализация id личного диалога: приложение писало dm_uid1_uid2, веб — uid1_uid2
+export const normDirectId = (id) => (id || "").startsWith("dm_") ? id.slice(3) : id;
+export const CH_PREFIX = CH;
 
 export function chatInfo(c) {
-  if (c.type === "channel") {
-    const n = membersOf(c).length;
-    return { title: c.name, sub: `@${c.handle} · ${n} ${plural(n, "подписчик", "подписчика", "подписчиков")}`, avatar: c.avatar, channel: true };
+  if (isChannel(c)) {
+    const n = subsOf(c).length;
+    const base = c.handle ? "@" + c.handle : "Канал";
+    return { title: c.name || "Канал", sub: `${base} · ${n} ${plural(n, "подписчик", "подписчика", "подписчиков")}`, avatar: c.avatar, channel: true };
   }
   const otherId = membersOf(c).find((x) => x !== state.me.uid) || state.me.uid;
   const u = cachedUser(otherId);
@@ -24,9 +33,16 @@ export function chatInfo(c) {
   return { title: u.name, sub: "@" + u.username, avatar: u.avatar };
 }
 
+// из двух близнецов оставляем более полезный: с сообщениями, затем более свежий
+function better(a, b) {
+  if (!!a.lastMessage !== !!b.lastMessage) return a.lastMessage ? a : b;
+  return ts(b.updatedAt) > ts(a.updatedAt) ? b : a;
+}
+
 function merge() {
   const old = state.chats;
   const next = new Map(mainChats);
+  for (const [id, c] of chanChats) next.set(id, c);
   next.forEach((_, id) => seen.add(id));
   let gone = false;
   if (state.currentId && old.has(state.currentId) && !next.has(state.currentId)) {
@@ -41,12 +57,27 @@ function merge() {
 function listen() {
   unsubMain?.();
   mainChats = new Map();
-
-  // members хранится картой {uid: true} (формат Android-версии) — запрос по ключу карты
+  loadChannelSide();
+  // members — карта {uid: true} (формат приложения), запрос по ключу карты
   unsubMain = onSnapshot(query(collection(db, "chats"), where(`members.${state.me.uid}`, "==", true)), (snap) => {
     mainChats = new Map(snap.docs.map((d) => [d.id, { id: d.id, ...d.data() }]));
     merge();
   }, (e) => toast(errText(e)));
+}
+
+// каналы из приложения: я подписан или я владелец
+async function loadChannelSide() {
+  const uid = state.me.uid;
+  try {
+    const [subs, own] = await Promise.all([
+      getDocs(query(collection(db, "channels"), where(`subscribers.${uid}`, "==", true))),
+      getDocs(query(collection(db, "channels"), where("adminId", "==", uid)))
+    ]);
+    chanChats.clear();
+    for (const d of subs.docs) chanChats.set(CH + d.id, { id: CH + d.id, channelRef: d.id, ...d.data() });
+    for (const d of own.docs) if (!chanChats.has(CH + d.id)) chanChats.set(CH + d.id, { id: CH + d.id, channelRef: d.id, ...d.data() });
+    merge();
+  } catch (e) { toast(errText(e)); }
 }
 
 export function renderChats() {
@@ -58,7 +89,12 @@ export function renderChats() {
     list.append(h("div", { class: "empty", text: "Список контактов пуст. Найдите кого-нибудь по @юзернейму в поиске сверху." }));
     return;
   }
+  // дедупликация на показе: dm_uid1_uid2 и uid1_uid2 — один диалог, показываем один раз
+  const shown = new Set();
   for (const c of arr) {
+    const key = isChannel(c) ? c.id : normDirectId(c.id);
+    if (shown.has(key)) continue;
+    shown.add(key);
     const i = chatInfo(c);
     let prev = "Нет сообщений";
     const lm = c.lastMessage;
@@ -80,8 +116,9 @@ export function initDialogs() {
   bus.on("auth:in", listen);
   bus.on("auth:out", () => {
     unsubMain?.(); unsubMain = null;
-    mainChats = new Map(); seen.clear();
+    mainChats = new Map(); chanChats.clear(); seen.clear();
     $("#dialogs").replaceChildren();
   });
   bus.on("chats:render", renderChats);
+  bus.on("channels:refresh", loadChannelSide);
 }
