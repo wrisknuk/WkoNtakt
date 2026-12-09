@@ -12,7 +12,7 @@ import { storeBig, resolveMedia, rawOf, imgSrc } from "./media.js";
 let unsub = null;
 let pending = freshPending();
 let lastMsgs = [];
-const pollData = new Map(); // chatId__msgId -> {uid: номер варианта}
+const pollData = new Map(); // {scopeId}__{msgId} -> {uid: номер варианта}
 
 const MAX_PHOTOS = 6;
 const MAX_MEDIA_BYTES = 5 * 1024 * 1024;
@@ -22,6 +22,12 @@ const ICON_CLIP = '<svg viewBox="0 0 24 24"><path d="M21 11.5l-8.6 8.6a5.5 5.5 0
 const ICON_SMILE = '<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zM8.5 11a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zm7-1.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0zM12 17.5c2.03 0 3.8-1.11 4.75-2.75h-9.5c.95 1.64 2.72 2.75 4.75 2.75z"/></svg>';
 const ICON_MIC = '<svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-2.08A7 7 0 0 0 19 12h-2z"/></svg>';
 const svgEl = (s) => { const t = document.createElement("span"); t.innerHTML = s; return t.firstElementChild; };
+
+// канал из приложения (коллекция channels) или с сайта (документ в chats)
+const isAppChannel = (c) => !!c.channelRef;
+const chOwner = (c) => c.adminId || c.ownerId;
+// для опросов и прочего скоуп — реальный id канала, без префикса ch_
+const scopeOf = (c) => c.channelRef || c.id;
 
 function freshPending() {
   return { images: [], thumb: "", voice: null, voiceMime: "", audio: null, audioName: "", audioMime: "", video: null, videoName: "", videoMime: "", videoThumb: null, poll: null };
@@ -123,7 +129,7 @@ const audioMimeOf = (name) => {
 
 // ===== чат =====
 function senderOf(c, m) {
-  if (c.type === "channel") return { name: c.name, avatar: c.avatar };
+  if (c.type === "channel") return { name: m.authorName || c.name, avatar: c.avatar };
   return cachedUser(m.senderId) || { name: "…", avatar: "" };
 }
 
@@ -141,12 +147,14 @@ function openChat(id) {
   $("#app").classList.add("chat-open");
   bus.emit("chats:render");
 
-  const q = query(collection(db, "chats", id, "messages"), orderBy("createdAt"), limitToLast(150));
+  // посты каналов из приложения лежат в channelPosts/{канал}/posts, остальное — в messages
+  const col = isAppChannel(c) ? collection(db, "channelPosts", c.channelRef, "posts") : collection(db, "chats", id, "messages");
+  const q = query(col, orderBy("createdAt"), limitToLast(150));
   unsub = onSnapshot(q, (snap) => {
     if (state.currentId !== id) return;
     lastMsgs = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
     drawMessages();
-    const missing = [...new Set(lastMsgs.map((m) => m.senderId))].filter((u) => !cachedUser(u));
+    const missing = [...new Set(lastMsgs.map((m) => m.senderId || m.authorId))].filter((u) => u && !cachedUser(u));
     if (missing.length && c.type !== "channel") Promise.all(missing.map(getUser)).then(() => { if (state.currentId === id) drawMessages(); });
   }, (e) => toast(errText(e)));
 }
@@ -164,6 +172,7 @@ function renderHead() {
   if (!c || !head) return;
   const i = chatInfo(c);
   const sub = c.type === "channel" && c.about ? `${i.sub} · ${c.about}` : i.sub;
+  const owner = c.type === "channel" ? chOwner(c) : null;
   const showInfo = () => bus.emit("chat:info", c.id);
   const meta = h("div", { class: "chat-meta", onclick: showInfo }, h("div", { class: "chat-title", text: i.title }), h("div", { class: "chat-sub", text: sub }));
   meta.style.cursor = "pointer";
@@ -173,9 +182,9 @@ function renderHead() {
   head.replaceChildren(
     h("button", { class: "back-link", onclick: closeChat }, "‹ Диалоги"),
     meta,
-    c.type === "channel" && c.ownerId !== state.me.uid ? h("button", { class: "leave", onclick: leaveChannel }, "Отписаться") : null,
-    c.type === "channel" && c.ownerId === state.me.uid ? h("button", { class: "leave", onclick: () => bus.emit("chat:edit", c.id) }, "Изменить") : null,
-    c.type === "direct" || c.ownerId === state.me.uid ? h("button", { class: "leave", style: "color:var(--danger)", onclick: () => bus.emit("chat:delete", c.id) }, "Удалить") : null,
+    c.type === "channel" && owner !== state.me.uid ? h("button", { class: "leave", onclick: leaveChannel }, "Отписаться") : null,
+    c.type === "channel" && owner === state.me.uid ? h("button", { class: "leave", onclick: () => bus.emit("chat:edit", scopeOf(c)) }, "Изменить") : null,
+    c.type === "direct" ? h("button", { class: "leave", style: "color:var(--danger)", onclick: () => bus.emit("chat:delete", c.id) }, "Удалить") : null,
     ava
   );
 }
@@ -184,9 +193,16 @@ async function leaveChannel() {
   const c = state.chats.get(state.currentId);
   if (!c || !confirm(`Отписаться от «${c.name}»?`)) return;
   try {
-    // формат Android-версии: перезаписываем members без моего uid (работает и для массивов)
-    const rest = membersOf(c).filter((x) => x !== state.me.uid);
-    await updateDoc(doc(db, "chats", c.id), { members: Object.fromEntries(rest.map((u) => [u, true])) });
+    if (isAppChannel(c)) {
+      // канал приложения: убираю себя из карты subscribers документа channels
+      const subs = { ...(c.subscribers || {}) };
+      delete subs[state.me.uid];
+      await updateDoc(doc(db, "channels", c.channelRef), { subscribers: subs });
+    } else {
+      // канал с сайта: перезаписываю members без моего uid
+      const rest = membersOf(c).filter((x) => x !== state.me.uid);
+      await updateDoc(doc(db, "chats", c.id), { members: Object.fromEntries(rest.map((u) => [u, true])) });
+    }
     state.chats.delete(c.id);
     closeChat();
   } catch (e) { toast(errText(e)); }
@@ -237,7 +253,8 @@ function renderFoot() {
   const c = state.chats.get(state.currentId), foot = $("#foot");
   if (!c || !foot) return;
   foot.replaceChildren();
-  if (c.type === "channel" && c.ownerId !== state.me.uid) {
+  const owner = c.type === "channel" ? chOwner(c) : null;
+  if (c.type === "channel" && owner !== state.me.uid) {
     foot.append(h("div", { class: "readonly", text: "Писать в канале может только его владелец" }));
     return;
   }
@@ -286,24 +303,24 @@ function previewText(sticker, text) {
 // ===== опросы: голоса в pollVotes/{scopeId}__{msgId}, как в приложении =====
 async function hydratePolls(c) {
   const targets = lastMsgs.filter((m) => m.pollQuestion && m.pollOptions);
-  const missing = targets.filter((m) => !pollData.has(c.id + "__" + m.id));
+  const missing = targets.filter((m) => !pollData.has(scopeOf(c) + "__" + m.id));
   if (!missing.length) return;
   await Promise.all(missing.map(async (m) => {
     try {
-      const s = await getDoc(doc(db, "pollVotes", c.id + "__" + m.id));
-      pollData.set(c.id + "__" + m.id, s.exists() ? (s.data().votes || {}) : {});
-    } catch (e) { pollData.set(c.id + "__" + m.id, {}); }
+      const s = await getDoc(doc(db, "pollVotes", scopeOf(c) + "__" + m.id));
+      pollData.set(scopeOf(c) + "__" + m.id, s.exists() ? (s.data().votes || {}) : {});
+    } catch (e) { pollData.set(scopeOf(c) + "__" + m.id, {}); }
   }));
   if (state.currentId === c.id) drawMessages();
 }
 
-async function votePoll(chatId, m, idx) {
-  const key = chatId + "__" + m.id;
+async function votePoll(c, m, idx) {
+  const key = scopeOf(c) + "__" + m.id;
   const votes = { ...(pollData.get(key) || {}) };
   if (votes[state.me.uid] === idx) return;
   votes[state.me.uid] = idx;
   try {
-    await setDoc(doc(db, "pollVotes", key), { scopeId: chatId, msgId: m.id, votes }, { merge: true });
+    await setDoc(doc(db, "pollVotes", key), { scopeId: scopeOf(c), msgId: m.id, votes }, { merge: true });
     pollData.set(key, votes);
     drawMessages();
   } catch (e) { toast(errText(e)); }
@@ -319,11 +336,12 @@ function drawMessages() {
 
   let lastDay = "", prev = null, prevDate = null;
   for (const m of lastMsgs) {
-    // числа (формат Android) и Firestore Timestamp — оба формата
+    // числа (формат приложения) и Firestore Timestamp — оба формата
     const d = new Date(ts(m.createdAt) || Date.now());
     const day = d.toDateString();
     if (day !== lastDay) { box.append(h("div", { class: "day" }, h("span", { text: fmtDay(m.createdAt) }))); lastDay = day; prev = null; }
-    const grouped = prev && prev.senderId === m.senderId && d - prevDate < 5 * 60 * 1000;
+    const senderKey = m.senderId || m.authorId;
+    const grouped = prev && (prev.senderId || prev.authorId) === senderKey && d - prevDate < 5 * 60 * 1000;
     const u = senderOf(c, m);
 
     const body = h("div", { class: "m-body" });
@@ -352,7 +370,7 @@ function drawMessages() {
     }
     if (m.pollQuestion && m.pollOptions) {
       body.append(h("div", { class: "m-poll-q", text: "📊 " + m.pollQuestion }));
-      const votes = pollData.get(c.id + "__" + m.id) || {};
+      const votes = pollData.get(scopeOf(c) + "__" + m.id) || {};
       const myVote = votes[state.me.uid];
       m.pollOptions.forEach((opt, i) => {
         const cnt = Object.values(votes).filter((v) => v === i).length;
@@ -360,13 +378,13 @@ function drawMessages() {
         body.append(h("button", {
           class: "m-poll-opt" + (mine ? " my" : ""),
           text: `${opt} · ${cnt}${mine ? " ✓" : ""}`,
-          onclick: () => votePoll(c.id, m, i)
+          onclick: () => votePoll(c, m, i)
         }));
       });
     }
     if (m.text) body.append(h("div", { class: "m-txt", text: m.text + (m.edited ? "  (изменено)" : "") }));
 
-    const mine = c.type !== "channel" && m.senderId === state.me.uid;
+    const mine = c.type !== "channel" && senderKey === state.me.uid;
     const row = h("div", { class: "m" + (mine ? " mine" : ""), title: fmtClock(m.createdAt) }, grouped ? h("div", { class: "m-gap" }) : avatar(u.avatar, u.name, 38), body);
     row.style.setProperty("--hue", hueOf(u.name));
     if (u.username && u.username !== "?" && u.username !== "deleted") row.dataset.username = u.username;
@@ -418,29 +436,45 @@ async function sendMessage(sticker) {
   if (pendingEmpty() && !text && !sticker) return;
 
   const snap = pending;
-  // голый base64 (как в приложении) + mime отдельными полями для показа на сайте
-  const msg = { senderId: state.me.uid, createdAt: serverTimestamp() };
-  if (sticker) msg.sticker = sticker;
-  if (text) msg.text = text;
-  if (snap.images.length) {
-    msg.images = snap.images.map(rawOf);
-    msg.image = msg.images[0];
-    if (snap.thumb) msg.thumb = rawOf(snap.thumb);
-  }
-  if (snap.voice) { msg.voice = rawOf(snap.voice); if (snap.voiceMime) msg.voiceMime = snap.voiceMime; }
-  if (snap.audio) { msg.audio = rawOf(snap.audio); msg.audioName = snap.audioName; msg.audioMime = snap.audioMime; }
-  if (snap.video) { msg.video = rawOf(snap.video); msg.videoName = snap.videoName; msg.videoMime = snap.videoMime; if (snap.videoThumb) msg.videoThumb = rawOf(snap.videoThumb); }
-  if (snap.poll) { msg.pollQuestion = snap.poll.q; msg.pollOptions = snap.poll.options; }
   const prev = previewText(sticker, text);
 
   ta.value = ""; ta.style.height = "auto";
   pending = freshPending(); renderAttach();
+
+  const pack = (msg) => {
+    if (sticker) msg.sticker = sticker;
+    if (text) msg.text = text;
+    if (snap.images.length) {
+      msg.images = snap.images.map(rawOf);
+      msg.image = msg.images[0];
+      if (snap.thumb) msg.thumb = rawOf(snap.thumb);
+    }
+    if (snap.voice) { msg.voice = rawOf(snap.voice); if (snap.voiceMime) msg.voiceMime = snap.voiceMime; }
+    if (snap.audio) { msg.audio = rawOf(snap.audio); msg.audioName = snap.audioName; msg.audioMime = snap.audioMime; }
+    if (snap.video) { msg.video = rawOf(snap.video); msg.videoName = snap.videoName; msg.videoMime = snap.videoMime; if (snap.videoThumb) msg.videoThumb = rawOf(snap.videoThumb); }
+    if (snap.poll) { msg.pollQuestion = snap.poll.q; msg.pollOptions = snap.poll.options; }
+    return msg;
+  };
+
   try {
-    await addDoc(collection(db, "chats", c.id, "messages"), msg);
-    await updateDoc(doc(db, "chats", c.id), {
-      lastMessage: { text: prev, image: !!msg.image, senderId: state.me.uid, senderName: state.me.name },
-      updatedAt: serverTimestamp()
-    });
+    if (isAppChannel(c)) {
+      // публикация в канал приложения: channelPosts/{канал}/posts, формат полей — как в приложении
+      await addDoc(collection(db, "channelPosts", c.channelRef, "posts"), pack({
+        authorId: state.me.uid,
+        authorName: state.me.name,
+        channelId: c.channelRef,
+        channelName: c.name,
+        createdAt: Date.now()
+      }));
+    } else {
+      // личные чаты и каналы, созданные на сайте: как раньше
+      const msg = pack({ senderId: state.me.uid, createdAt: serverTimestamp() });
+      await addDoc(collection(db, "chats", c.id, "messages"), msg);
+      await updateDoc(doc(db, "chats", c.id), {
+        lastMessage: { text: prev, image: !!msg.image, senderId: state.me.uid, senderName: state.me.name },
+        updatedAt: serverTimestamp()
+      });
+    }
   } catch (e) {
     pending = snap; renderAttach();
     ta.value = text; ta.style.height = "auto";
