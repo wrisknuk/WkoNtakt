@@ -30,7 +30,7 @@ async function create() {
     const ref = doc(collection(db, "chats"));
     const data = {
       type: "channel", name, handle, about, avatar: picked, ownerId: state.me.uid,
-      members: [state.me.uid], lastMessage: null, createdAt: serverTimestamp(), updatedAt: serverTimestamp()
+      members: { [state.me.uid]: true }, lastMessage: null, createdAt: serverTimestamp(), updatedAt: serverTimestamp()
     };
     const b = writeBatch(db);
     b.set(ref, data);
