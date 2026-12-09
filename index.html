@@ -2251,7 +2251,7 @@ function channelPostDialog() {
           if (pending.audio) { fields.audio = pending.audio; fields.audioName = pending.audioName; }
           if (pending.video) { fields.video = pending.video; fields.videoName = pending.videoName; if (pending.videoThumb) fields.videoThumb = pending.videoThumb; }
           if (pending.poll) { fields.pollQuestion = pending.poll.q; fields.pollOptions = pending.poll.opts; }
-          const id = await fsPost('channelPosts/{id}/posts', fields);
+          const id = await fsPost('channelPosts/' + currentChannel.id + '/posts', fields);
           await fsSet('posts/' + id, fields);
           pending = null;
           openChannel(currentChannel.id);
@@ -2442,8 +2442,8 @@ function pickMyAvatar() {
   const input = $('filePick');
   input.onchange = async () => {
     if (!input.files[0]) return;
-    const b64 = await compressImage(input.files[0], 4
-00, 82);
+    const b64 = await compressImage(input.files[0], 400, 82);
+    me.avatar = b64;
     await fsSet('users/' + me.uid, { avatar: b64 });
     userCache[me.uid] = null;
     updateDrawerHeader();
