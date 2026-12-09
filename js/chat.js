@@ -6,6 +6,8 @@ import { $, h, avatar, fmtClock, fmtDay, toast, errText, compressImage, hueOf } 
 import { getUser, cachedUser } from "./users.js";
 import { chatInfo } from "./dialogs.js";
 import { openViewer } from "./viewer.js";
+import { toggleStickerPanel, createStickerNode } from "./stickers.js";
+import { storeBig } from "./media.js";
 
 let unsub = null;
 let pending = freshPending();
@@ -14,7 +16,6 @@ let lastMsgs = [];
 const MAX_PHOTOS = 6;
 const MAX_MEDIA_BYTES = 5 * 1024 * 1024;
 const VOICE_MAX_MS = 60000;
-const STICKERS = ["😀","😂","😍","😎","🥳","😭","😡","🤔","👍","❤️","🔥","🎉","🤝","☕","🍕","🐱","🐶","⚽","🚀","🌙","⭐","💯"];
 
 const ICON_CLIP = '<svg viewBox="0 0 24 24"><path d="M21 11.5l-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l8.8-8.8a3.7 3.7 0 0 1 5.2 5.2l-8.8 8.8a1.8 1.8 0 0 1-2.6-2.6l8-8"/></svg>';
 const ICON_SMILE = '<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zM8.5 11a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zm7-1.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0zM12 17.5c2.03 0 3.8-1.11 4.75-2.75h-9.5c.95 1.64 2.72 2.75 4.75 2.75z"/></svg>';
@@ -22,7 +23,7 @@ const ICON_MIC = '<svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0
 const svgEl = (s) => { const t = document.createElement("span"); t.innerHTML = s; return t.firstElementChild; };
 
 function freshPending() {
-  return { images: [], voice: null, audio: null, audioName: "", video: null, videoName: "", videoThumb: null, poll: null };
+  return { images: [], thumb: "", voice: null, audio: null, audioName: "", video: null, videoName: "", videoThumb: null, poll: null };
 }
 const pendingEmpty = () => !pending.images.length && !pending.voice && !pending.audio && !pending.video && !pending.poll;
 const clearPending = () => { pending = freshPending(); renderAttach(); };
@@ -39,13 +40,6 @@ const blobToDataUrl = (b) => new Promise((res, rej) => {
   r.onerror = () => rej(new Error("Не удалось прочитать запись"));
   r.readAsDataURL(b);
 });
-
-// Большие файлы в приложении уходят чанками (PikApi.uploadFile → "chunk:…").
-// Когда подключим тот же механизм на сайте — вызов появится здесь.
-async function storeBig(dataUrl) {
-  if (dataUrl.length > 950000) throw new Error("Файл больше ~700 КБ: чанковая загрузка на сайте пока не подключена");
-  return dataUrl;
-}
 
 function videoThumbOf(file) {
   return new Promise((resolve) => {
@@ -200,19 +194,9 @@ function attachMenu() {
     { label: `Фото (до ${MAX_PHOTOS})`, act: () => $("#fileImage").click() },
     { label: "Аудио (до 5 МБ)", act: () => $("#fileAudio").click() },
     { label: "Видео (до 5 МБ)", act: () => $("#fileVideo").click() },
-    { label: "Опрос", act: showPollDialog }
+    { label: "Опрос", act: showPollDialog },
+    { label: "Стикеры", act: () => toggleStickerPanel($("#foot")) }
   ]);
-}
-
-function stickerPanel() {
-  const old = $("#stickerPanel");
-  if (old) { old.remove(); return; }
-  $("#footMenu")?.remove();
-  const panel = h("div", { class: "foot-menu sticker-grid", id: "stickerPanel" });
-  for (const s of STICKERS) panel.append(h("button", { class: "sticker", text: s, onclick: () => { panel.remove(); sendMessage(s); } }));
-  const close = (e) => { if (!panel.contains(e.target)) { panel.remove(); document.removeEventListener("mousedown", close); } };
-  document.addEventListener("mousedown", close);
-  $("#foot").append(panel);
 }
 
 function showPollDialog() {
@@ -253,7 +237,7 @@ function renderFoot() {
     h("div", { class: "composer" }, ta,
       h("div", { class: "composer-bar" },
         h("button", { class: "icon-btn", type: "button", title: "Прикрепить", onclick: attachMenu }, svgEl(ICON_CLIP)),
-        h("button", { class: "icon-btn", type: "button", title: "Стикеры", onclick: stickerPanel }, svgEl(ICON_SMILE)),
+        h("button", { class: "icon-btn", type: "button", title: "Стикеры", onclick: () => toggleStickerPanel($("#foot")) }, svgEl(ICON_SMILE)),
         h("button", { class: "icon-btn", id: "micBtn", type: "button", title: "Голосовое сообщение", onclick: toggleRecording }, svgEl(ICON_MIC)),
         h("button", { class: "btn", type: "button", onclick: () => sendMessage() }, "Отправить")))
   );
@@ -265,19 +249,19 @@ function renderAttach() {
   if (!slot) return;
   slot.replaceChildren();
   const chip = (label, clear) => h("div", { class: "chip" }, h("span", { text: label }), h("button", { class: "chip-x", text: "✕", onclick: clear }));
-  if (pending.images.length) slot.append(chip(`Фото ${pending.images.length}/${MAX_PHOTOS}`, () => { pending.images = []; renderAttach(); }));
+  if (pending.images.length) slot.append(chip(`Фото ${pending.images.length}/${MAX_PHOTOS}`, () => { pending.images = []; pending.thumb = ""; renderAttach(); }));
   if (pending.voice) slot.append(chip("Голосовое сообщение", () => { pending.voice = null; renderAttach(); }));
   if (pending.audio) slot.append(chip("Аудио: " + pending.audioName, () => { pending.audio = null; renderAttach(); }));
-  if (pending.video) slot.append(chip("Видео: " + pending.videoName, () => { pending.video = null; pending.videoThumb = null; renderAttach(); }));
+  if (pending.video) slot.append(chip("Видео: " + pending.videoName, () => { pending.video = null; pending.videoName = ""; pending.videoThumb = null; renderAttach(); }));
   if (pending.poll) slot.append(chip("Опрос: " + pending.poll.q, () => { pending.poll = null; renderAttach(); }));
 }
 
 function previewText(sticker, text) {
-  if (sticker) return "Стикер " + sticker;
-  if (pending.video) return "Видео: " + pending.videoName;
-  if (pending.audio) return "Аудио: " + pending.audioName;
+  if (sticker) return "Стикер";
+  if (pending.poll) return "📊 " + pending.poll.q;
+  if (pending.video) return "Видео";
+  if (pending.audio) return "Аудио: " + (pending.audioName || "файл");
   if (pending.voice) return "Голосовое сообщение";
-  if (pending.poll) return "Опрос: " + pending.poll.q;
   if (pending.images.length > 1) return `Фото (${pending.images.length})`;
   if (pending.images.length) return "Фото";
   return text.slice(0, 120);
@@ -302,7 +286,7 @@ function drawMessages() {
     const body = h("div", { class: "m-body" });
     if (!grouped) body.append(h("div", { class: "m-top" }, h("span", { class: "m-name", text: u.name }), h("span", { class: "m-time", text: fmtClock(m.createdAt) })));
 
-    if (m.sticker) body.append(h("div", { class: "m-sticker", text: m.sticker }));
+    if (m.sticker) body.append(createStickerNode(m.sticker, 200));
     const pics = m.images?.length ? m.images : (m.image ? [m.image] : []);
     if (pics.length) {
       const wrap = h("div", { class: "m-imgs" });
@@ -321,7 +305,7 @@ function drawMessages() {
       body.append(thumb);
     }
     if (m.pollQuestion && m.pollOptions) {
-      body.append(h("div", { class: "m-poll-q", text: "Опрос: " + m.pollQuestion }));
+      body.append(h("div", { class: "m-poll-q", text: "📊 " + m.pollQuestion }));
       const votes = m.pollVotes || {};
       const myVote = votes[state.me.uid];
       m.pollOptions.forEach((opt, i) => {
@@ -334,7 +318,7 @@ function drawMessages() {
         }));
       });
     }
-    if (m.text) body.append(h("div", { class: "m-txt", text: m.text }));
+    if (m.text) body.append(h("div", { class: "m-txt", text: m.text + (m.edited ? "  (изменено)" : "") }));
 
     const mine = c.type !== "channel" && m.senderId === state.me.uid;
     const row = h("div", { class: "m" + (mine ? " mine" : ""), title: fmtClock(m.createdAt) }, grouped ? h("div", { class: "m-gap" }) : avatar(u.avatar, u.name, 38), body);
@@ -393,7 +377,11 @@ async function sendMessage(sticker) {
   const msg = { senderId: state.me.uid, createdAt: serverTimestamp() };
   if (sticker) msg.sticker = sticker;
   if (text) msg.text = text;
-  if (snap.images.length) { msg.image = snap.images[0]; if (snap.images.length > 1) msg.images = snap.images; }
+  if (snap.images.length) {
+    msg.images = snap.images;
+    msg.image = snap.images[0];
+    if (snap.thumb) msg.thumb = snap.thumb;
+  }
   if (snap.voice) msg.voice = snap.voice;
   if (snap.audio) { msg.audio = snap.audio; msg.audioName = snap.audioName; }
   if (snap.video) { msg.video = snap.video; msg.videoName = snap.videoName; if (snap.videoThumb) msg.videoThumb = snap.videoThumb; }
@@ -432,13 +420,18 @@ export function initChat() {
   bus.on("chats:updated", () => { if (state.currentId && state.chats.has(state.currentId)) renderHead(); });
   bus.on("auth:out", () => { unsub?.(); unsub = null; pending = freshPending(); showPlaceholder(); $("#app").classList.remove("chat-open"); });
 
+  document.addEventListener("sticker:send", (e) => sendMessage(e.detail));
+
   $("#fileImage").addEventListener("change", async (e) => {
     const files = [...e.target.files]; e.target.value = "";
     if (!files.length) return;
     for (const f of files) {
       if (pending.images.length >= MAX_PHOTOS) { toast("Максимум " + MAX_PHOTOS + " фото"); break; }
-      try { pending.images.push(await compressImage(f, { max: 1280 })); }
-      catch (err) { toast(err.message); }
+      try {
+        const b64 = await compressImage(f, { max: 1280 });
+        if (!pending.thumb) pending.thumb = b64;
+        pending.images.push(b64);
+      } catch (err) { toast(err.message); }
     }
     renderAttach();
   });
