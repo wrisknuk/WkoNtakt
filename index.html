@@ -41,7 +41,9 @@
     <div class="dn" onclick="show('channels')">📢 Каналы</div>
     <div class="dn" onclick="show('profile')">👤 Моя страница</div>
     <div class="dn" onclick="show('about')">ℹ О нас</div>
+    <div class="dn" onclick="settingsDialog()">⚙ Настройки</div>
     <div class="dn" onclick="uiLogout()">🚪 Выйти</div>
+
   </div>
 
   <div class="sec active" id="secMessages">
@@ -2980,6 +2982,8 @@ function settingsDialog() {
     setSetting('wk_uiScale', e.target.value);
   };
 }
+
+applySettings();
 
 (function autoLogin() {
   const saved = localStorage.getItem('wk_auth');
