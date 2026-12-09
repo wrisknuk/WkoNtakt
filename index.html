@@ -1157,6 +1157,10 @@ function extOf(name) {
   if (!name || name.indexOf('.') < 0) return '';
   return name.slice(name.lastIndexOf('.') + 1).toLowerCase();
 }
+  
+  function mediaMime(name, fallback) {
+  return MIME_BY_EXT[extOf(name)] || fallback;
+}
 
 // определяем настоящий формат по первым байтам файла
 function sniffMediaMime(b64) {
