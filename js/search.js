@@ -1,10 +1,11 @@
 import {
   db, doc, getDoc, getDocs, setDoc, updateDoc, collection, query, where, limit,
-  serverTimestamp, arrayUnion, documentId
+  serverTimestamp, documentId
 } from "./firebase.js";
 import { state, bus } from "./state.js";
 import { $, h, avatar, plural, toast, errText } from "./utils.js";
 import { getUser } from "./users.js";
+import { membersOf } from "./dialogs.js";
 
 let timer, token = 0;
 
@@ -25,7 +26,7 @@ async function runSearch(term) {
         const cs = await getDoc(doc(db, "chats", data.chatId));
         if (cs.exists()) {
           const c = { id: cs.id, ...cs.data() };
-          const n = c.members.length;
+          const n = membersOf(c).length;
           items.push({ kind: "channel", title: c.name, sub: `@${c.handle} · ${n} ${plural(n, "подписчик", "подписчика", "подписчиков")}`, avatar: c.avatar, chat: c });
         }
       }
@@ -35,7 +36,7 @@ async function runSearch(term) {
     if (!items.length) { list.append(h("div", { class: "empty", text: "Ничего не найдено. Проверьте юзернейм." })); return; }
     list.append(h("div", { class: "dlg-label", text: "Результаты поиска" }));
     for (const it of items) {
-      const joined = it.chat && it.chat.members.includes(state.me.uid);
+      const joined = it.chat && membersOf(it.chat).includes(state.me.uid);
       list.append(h("button", { class: "dlg", onclick: () => it.kind === "user" ? startDirect(it.uid) : openChannel(it.chat) },
         avatar(it.avatar, it.title, 50),
         h("div", { class: "dlg-meta" }, h("div", { class: "dlg-name", text: it.title }), h("div", { class: "dlg-prev", text: it.sub })),
@@ -51,7 +52,8 @@ async function startDirect(uid) {
       const ref = doc(db, "chats", id);
       const s = await getDoc(ref);
       if (!s.exists()) {
-        const data = { type: "direct", members: [state.me.uid, uid], lastMessage: null, createdAt: serverTimestamp(), updatedAt: serverTimestamp() };
+        // формат Android-версии: участники — карта {uid: true}
+        const data = { type: "direct", members: { [state.me.uid]: true, [uid]: true }, lastMessage: null, createdAt: serverTimestamp(), updatedAt: serverTimestamp() };
         await setDoc(ref, data);
         state.chats.set(id, { id, ...data, updatedAt: null });
       } else state.chats.set(id, { id, ...s.data() });
@@ -63,9 +65,11 @@ async function startDirect(uid) {
 
 export async function openChannel(c) {
   try {
-    if (!c.members.includes(state.me.uid)) {
-      await updateDoc(doc(db, "chats", c.id), { members: arrayUnion(state.me.uid) });
-      c = { ...c, members: [...c.members, state.me.uid] };
+    if (!membersOf(c).includes(state.me.uid)) {
+      const rest = membersOf(c).filter((x) => x !== state.me.uid);
+      const members = { ...Object.fromEntries(rest.map((u) => [u, true])), [state.me.uid]: true };
+      await updateDoc(doc(db, "chats", c.id), { members });
+      c = { ...c, members };
     }
     state.chats.set(c.id, c);
     bus.emit("search:clear");
