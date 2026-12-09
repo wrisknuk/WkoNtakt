@@ -1,5 +1,4 @@
-import { db, doc, getDoc, updateDoc, writeBatch } from "./firebase.js";
-import { gdb } from "./groupsFirebase.js";
+import { db, doc, getDoc, writeBatch } from "./firebase.js";
 import { EMAIL_DOMAIN } from "./config.js";
 import { state, bus } from "./state.js";
 import { putUser } from "./users.js";
@@ -33,7 +32,6 @@ export async function changeMyUsername(next) {
   }
   state.me = { ...me, username: next, authEmail };
   putUser(state.me);
-  if (state.gUid) { try { await updateDoc(doc(gdb, "people", state.gUid), { username: next }); } catch {} }
   bus.emit("me:changed");
   return true;
 }
