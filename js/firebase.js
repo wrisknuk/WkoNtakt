@@ -13,7 +13,7 @@ export {
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 export {
-  doc, getDoc, getDocs, setDoc, addDoc, updateDoc, collection, query, where,
-  orderBy, limit, limitToLast, onSnapshot, serverTimestamp, writeBatch,
+  doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc, collection, collectionGroup,
+  query, where, orderBy, limit, limitToLast, onSnapshot, serverTimestamp, writeBatch,
   arrayUnion, arrayRemove, documentId
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
