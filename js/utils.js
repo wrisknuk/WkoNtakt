@@ -16,11 +16,18 @@ const hash = (s = "") => { let x = 0; for (const c of s) x = (x * 31 + c.charCod
 export const hueOf = (s) => hash(s) % 360;
 const PALETTE = ["#cfe0ff", "#bcd3ff", "#a9c6ff", "#dbe8ff", "#b3ccf7", "#c4d4f5", "#9fbcf0"];
 
+// Дописывает префикс data:image, если в базе картинка лежит голым base64
+export function dataUrl(u) {
+  if (!u) return "";
+  if (u.startsWith("data:") || u.startsWith("http") || u.startsWith("/")) return u;
+  return "data:image/jpeg;base64," + u;
+}
+
 export function avatar(url, name, size = 44) {
   const d = h("div", { class: "av" });
   d.style.width = d.style.height = size + "px";
   d.style.fontSize = Math.round(size * 0.42) + "px";
-  if (url) d.append(h("img", { src: url, alt: "" }));
+  if (url) d.append(h("img", { src: dataUrl(url), alt: "" }));
   else {
     d.textContent = (name || "?").trim().charAt(0).toUpperCase();
     d.style.background = PALETTE[hash(name) % PALETTE.length];
