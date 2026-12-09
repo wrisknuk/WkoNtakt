@@ -1,10 +1,10 @@
 import {
-  db, doc, collection, query, orderBy, limitToLast, onSnapshot, addDoc, updateDoc, setDoc, getDoc, serverTimestamp, arrayRemove
+  db, doc, collection, query, orderBy, limitToLast, onSnapshot, addDoc, updateDoc, setDoc, getDoc, serverTimestamp
 } from "./firebase.js";
 import { state, bus } from "./state.js";
-import { $, h, avatar, fmtClock, fmtDay, toast, errText, compressImage, hueOf } from "./utils.js";
+import { $, h, avatar, fmtClock, fmtDay, toast, errText, compressImage, hueOf, ts } from "./utils.js";
 import { getUser, cachedUser } from "./users.js";
-import { chatInfo } from "./dialogs.js";
+import { chatInfo, membersOf } from "./dialogs.js";
 import { openViewer } from "./viewer.js";
 import { toggleStickerPanel, createStickerNode } from "./stickers.js";
 import { storeBig, resolveMedia, rawOf, imgSrc } from "./media.js";
@@ -184,7 +184,9 @@ async function leaveChannel() {
   const c = state.chats.get(state.currentId);
   if (!c || !confirm(`Отписаться от «${c.name}»?`)) return;
   try {
-    await updateDoc(doc(db, "chats", c.id), { members: arrayRemove(state.me.uid) });
+    // формат Android-версии: перезаписываем members без моего uid (работает и для массивов)
+    const rest = membersOf(c).filter((x) => x !== state.me.uid);
+    await updateDoc(doc(db, "chats", c.id), { members: Object.fromEntries(rest.map((u) => [u, true])) });
     state.chats.delete(c.id);
     closeChat();
   } catch (e) { toast(errText(e)); }
@@ -317,7 +319,8 @@ function drawMessages() {
 
   let lastDay = "", prev = null, prevDate = null;
   for (const m of lastMsgs) {
-    const d = m.createdAt?.toDate ? m.createdAt.toDate() : new Date();
+    // числа (формат Android) и Firestore Timestamp — оба формата
+    const d = new Date(ts(m.createdAt) || Date.now());
     const day = d.toDateString();
     if (day !== lastDay) { box.append(h("div", { class: "day" }, h("span", { text: fmtDay(m.createdAt) }))); lastDay = day; prev = null; }
     const grouped = prev && prev.senderId === m.senderId && d - prevDate < 5 * 60 * 1000;
