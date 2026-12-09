@@ -7,12 +7,15 @@ let unsubMain = null;
 let mainChats = new Map();
 const seen = new Set();
 
+// Android-версия хранит участников картой {uid: true}, веб — массивом. Поддерживаем оба формата.
+export const membersOf = (c) => Array.isArray(c.members) ? c.members : Object.keys(c.members || {});
+
 export function chatInfo(c) {
   if (c.type === "channel") {
-    const n = c.members.length;
+    const n = membersOf(c).length;
     return { title: c.name, sub: `@${c.handle} · ${n} ${plural(n, "подписчик", "подписчика", "подписчиков")}`, avatar: c.avatar, channel: true };
   }
-  const otherId = c.members.find((x) => x !== state.me.uid) || state.me.uid;
+  const otherId = membersOf(c).find((x) => x !== state.me.uid) || state.me.uid;
   const u = cachedUser(otherId);
   if (!u) {
     getUser(otherId).then(() => { renderChats(); if (state.currentId === c.id) bus.emit("chat:head"); });
@@ -39,7 +42,8 @@ function listen() {
   unsubMain?.();
   mainChats = new Map();
 
-  unsubMain = onSnapshot(query(collection(db, "chats"), where("members", "array-contains", state.me.uid)), (snap) => {
+  // members хранится картой {uid: true} (формат Android-версии) — запрос по ключу карты
+  unsubMain = onSnapshot(query(collection(db, "chats"), where(`members.${state.me.uid}`, "==", true)), (snap) => {
     mainChats = new Map(snap.docs.map((d) => [d.id, { id: d.id, ...d.data() }]));
     merge();
   }, (e) => toast(errText(e)));
