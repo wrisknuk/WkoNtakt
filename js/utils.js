@@ -36,16 +36,32 @@ export function avatar(url, name, size = 44) {
   return d;
 }
 
-export const ts = (t) => (t && t.toMillis ? t.toMillis() : Date.now());
+// Метки времени бывают двух видов: число (формат Android-версии) и Firestore Timestamp
+export const ts = (t) => {
+  if (t == null) return 0;
+  if (typeof t === "number") return t;
+  if (t.toMillis) return t.toMillis();
+  return 0;
+};
 
 export function fmtTime(t) {
-  if (!t || !t.toDate) return "";
-  const d = t.toDate(), n = new Date();
+  if (!t) return "";
+  const ms = ts(t);
+  if (!ms) return "";
+  const d = new Date(ms), n = new Date();
   if (d.toDateString() === n.toDateString()) return d.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
   return d.toLocaleDateString("ru-RU", { day: "2-digit", month: "2-digit" });
 }
-export const fmtClock = (t) => t && t.toDate ? t.toDate().toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" }) : "";
-export const fmtDay = (t) => t && t.toDate ? t.toDate().toLocaleDateString("ru-RU", { day: "numeric", month: "long" }) : "Сегодня";
+export const fmtClock = (t) => {
+  if (!t) return "";
+  const ms = ts(t);
+  return ms ? new Date(ms).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" }) : "";
+};
+export const fmtDay = (t) => {
+  if (!t) return "Сегодня";
+  const ms = ts(t);
+  return ms ? new Date(ms).toLocaleDateString("ru-RU", { day: "numeric", month: "long" }) : "Сегодня";
+};
 
 export function plural(n, a, b, c) {
   const m = n % 100, k = n % 10;
