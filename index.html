@@ -2056,11 +2056,24 @@ async function openChannel(channelId) {
   av.className = 'av';
   if (c.avatar) av.src = base64ToDataUrl(c.avatar);
   row.appendChild(av);
-  row.appendChild(el('div', 'grow',
+  const info = el('div', 'grow',
     '<div style="font-weight:600">' + esc(c.name || 'Канал') +
     (c.handle ? ' · @' + esc(c.handle) : '') + '</div>' +
     '<div class="dark small">' + esc(c.about || '') + ' · подписчиков: ' +
     Object.keys(c.subscribers).length + '</div>'
+  );
+  row.appendChild(info);
+  // автор канала: клик по @username открывает его профиль
+  if (c.adminId) {
+    getUser(c.adminId).then(u => {
+      if (!u.username) return;
+      const line = el('div', 'small', 'Автор: ');
+      const link = el('span', 'pname', '@' + esc(u.username));
+      link.onclick = () => openUserProfile(c.adminId);
+      line.appendChild(link);
+      info.appendChild(line);
+    });
+  }
   ));
   if (c.adminId === me.uid) {
     const gear = el('button', 'btn gray', '⚙');
