@@ -1,3 +1,5 @@
+<!DOCTYPE html>
+<html lang="ru">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -6,19 +8,21 @@
   <link rel="icon" href="logo.png?v=1">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#4a76a8">
-  </head>
+</head>
 <body>
 
 <!-- Экран входа -->
 <div id="login" style="max-width:360px;margin:8vh auto;padding:16px">
   <h1 style="text-align:center;color:#5181b8;margin:0 0 16px 0">WkoNtakt</h1>
-  <div class="frow"><input id="liUser" placeholder="Ник"></div>
-  <div class="frow"><input id="liName" placeholder="Имя (для регистрации)"></div>
-  <div class="frow"><input id="liPass" type="password" placeholder="Пароль"></div>
-  <div class="row" style="margin-top:12px">
-    <button class="btn grow" onclick="uiLogin()">Войти</button>
-    <button class="btn gray grow" onclick="uiReg()">Создать аккаунт</button>
-  </div>
+  <form onsubmit="event.preventDefault(); uiLogin()">
+    <div class="frow"><input id="liUser" placeholder="Ник" autocomplete="username"></div>
+    <div class="frow"><input id="liName" placeholder="Имя (для регистрации)"></div>
+    <div class="frow"><input id="liPass" type="password" placeholder="Пароль" autocomplete="current-password"></div>
+    <div class="row" style="margin-top:12px">
+      <button class="btn grow" type="submit">Войти</button>
+      <button class="btn gray grow" type="button" onclick="uiReg()">Создать аккаунт</button>
+    </div>
+  </form>
   <div class="err" id="liErr"></div>
 </div>
 
@@ -300,8 +304,12 @@ function plainToFields(plain) {
   return out;
 }
 
+// ИСПРАВЛЕНО: токен подставляем только если он есть,
+// иначе уходим без Authorization — раньше шёл пустой "Bearer " и всё падало в 403
 function authHeaders() {
-  return { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + me.idToken };
+  const h = { 'Content-Type': 'application/json' };
+  if (me.idToken) h.Authorization = 'Bearer ' + me.idToken;
+  return h;
 }
 
 async function responseError(r) {
@@ -465,6 +473,10 @@ async function uiLogin() {
   }
 }
 
+// ИСПРАВЛЕНО: порядок шагов. Раньше проверка ника шла ДО создания учётки
+// и с пустым токеном (403). Теперь: 1) создаём учётку, 2) проверяем ник уже
+// с реальным токеном, 3) если ник занят по-настоящему — удаляем созданную
+// учётку, 4) если документ ника указывает на удалённый аккаунт — займём ник.
 async function uiReg() {
   const username = $('liUser').value.trim().toLowerCase();
   const name = $('liName').value.trim();
@@ -472,10 +484,9 @@ async function uiReg() {
   $('liErr').textContent = 'Создание аккаунта…';
   try {
     if (!username || !name || !password) throw new Error('Заполните ник, имя и пароль');
-    const taken = await fsGet('usernames/' + username);
-    if (Object.keys(taken).length) throw new Error('Этот ник уже занят');
-    const takenChan = await fsGet('channelHandles/' + username);
-    if (Object.keys(takenChan).length) throw new Error('Этот ник уже занят каналом');
+    if (!/^[a-z0-9_]{3,20}$/.test(username)) throw new Error('Ник: 3–20 символов, латиница, цифры и _');
+
+    // 1. Сначала создаём учётку — токена ещё нет, поэтому проверку ника делаем ПОСЛЕ
     const j = await authRequest('signUp', {
       email: username + EMAIL_DOMAIN,
       password: password,
@@ -483,6 +494,25 @@ async function uiReg() {
     });
     me.idToken = j.idToken;
     me.uid = j.localId;
+
+    // 2. Проверяем ник уже с токеном
+    const taken = await fsGet('usernames/' + username);
+    if (Object.keys(taken).length) {
+      let alive = false;
+      if (taken.uid) {
+        const owner = await fsGet('users/' + taken.uid);
+        alive = Object.keys(owner).length > 0;
+      }
+      const takenChan = await fsGet('channelHandles/' + username);
+      if (alive || Object.keys(takenChan).length) {
+        // ник реально занят — удаляем только что созданную учётку, чтобы не оставлять мусор
+        try { await authRequest('delete', { idToken: me.idToken }); } catch (e) {}
+        me.idToken = ''; me.uid = '';
+        throw new Error('Этот ник уже занят');
+      }
+      // документ ника «мёртвый» (ссылается на удалённый аккаунт) — займём ник заново
+    }
+
     me.name = name;
     me.username = username;
     await fsSet('users/' + me.uid, { username: username, name: name, status: '', avatar: '' });
