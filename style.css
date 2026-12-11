@@ -504,7 +504,7 @@ input[type=range] {
   background: #f0f2f5;
   border-radius: 4px;
   padding: 8px 12px;
-  font-size: 13px;
+  font-size: var(--msg-font, 13px);
   color: #000000;
 }
 
@@ -534,6 +534,17 @@ input[type=range] {
   cursor: pointer;
 }
 
+img.circle {
+  width: 160px;
+  height: 160px;
+  border-radius: 50%;
+  object-fit: cover;
+  cursor: pointer;
+  background: #000000;
+  display: block;
+  margin: 4px 0;
+}
+
 .unread-divider {
   text-align: center;
   color: #828a99;
@@ -559,6 +570,14 @@ input[type=range] {
 
 .comp > *:last-child {
   margin-right: 0;
+}
+
+#etMessage {
+  width: auto;
+  -webkit-box-flex: 1;
+  -webkit-flex: 1;
+  flex: 1;
+  min-width: 0;
 }
 
 .ahint {
