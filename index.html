@@ -15,12 +15,12 @@
 <div id="login" style="max-width:360px;margin:8vh auto;padding:16px">
   <h1 style="text-align:center;color:#5181b8;margin:0 0 16px 0">WkoNtakt</h1>
   <form onsubmit="event.preventDefault(); uiLogin()">
-    <div class="frow"><input id="liUser" placeholder="Ник" autocomplete="username"></div>
-    <div class="frow"><input id="liName" placeholder="Имя (для регистрации)"></div>
-    <div class="frow"><input id="liPass" type="password" placeholder="Пароль" autocomplete="current-password"></div>
+    <div class="frow"><input id="liUser" placeholder="Ник" autocomplete="username" data-i18n-ph="nickPh"></div>
+    <div class="frow"><input id="liName" placeholder="Имя (для регистрации)" data-i18n-ph="nameRegPh"></div>
+    <div class="frow"><input id="liPass" type="password" placeholder="Пароль" autocomplete="current-password" data-i18n-ph="passwordPh"></div>
     <div class="row" style="margin-top:12px">
-      <button class="btn grow" type="submit">Войти</button>
-      <button class="btn gray grow" type="button" onclick="uiReg()">Создать аккаунт</button>
+      <button class="btn grow" type="submit" data-i18n="login">Войти</button>
+      <button class="btn gray grow" type="button" onclick="uiReg()" data-i18n="register">Создать аккаунт</button>
     </div>
   </form>
   <div class="err" id="liErr"></div>
@@ -31,7 +31,7 @@
   <div class="top">
     <button class="ic" onclick="toggleDrawer()">☰</button>
     <span class="brand"><img src="logo.png?v=1" class="logo-img">WkoNtakt</span>
-    <div class="tt" id="topTitle">Сообщения</div>
+    <div class="tt" id="topTitle" data-i18n="messages">Сообщения</div>
   </div>
 
   <div id="drawer">
@@ -42,21 +42,22 @@
         <div class="small" id="dUser"></div>
       </div>
     </div>
-    <div class="dn" onclick="show('messages')">💬 Сообщения</div>
-    <div class="dn" onclick="show('news')">📰 Новости</div>
-    <div class="dn" onclick="show('channels')">📢 Каналы</div>
-    <div class="dn" onclick="show('profile')">👤 Моя страница</div>
-    <div class="dn" onclick="show('about')">ℹ О нас</div>
-    <div class="dn" onclick="settingsDialog()">⚙ Настройки</div>
-    <div class="dn" onclick="uiLogout()">🚪 Выйти</div>
-
+    <div class="dn" onclick="show('messages')">💬 <span data-i18n="messages">Сообщения</span></div>
+    <div class="dn" onclick="show('news')">📰 <span data-i18n="news">Новости</span></div>
+    <div class="dn" onclick="show('channels')">📢 <span data-i18n="channels">Каналы</span></div>
+    <div class="dn" onclick="show('profile')">👤 <span data-i18n="myPage">Моя страница</span></div>
+    <div class="dn" onclick="show('about')">ℹ <span data-i18n="about">О нас</span></div>
+    <div class="dn" onclick="toggleLang()">🌐 <span data-i18n="language">Язык</span></div>
+    <div class="dn" onclick="settingsDialog()">⚙ <span data-i18n="menuSettings">Настройки</span></div>
+    <div class="dn" onclick="uiLogout()">🚪 <span data-i18n="menuLogout">Выйти</span></div>
   </div>
 
   <div class="sec active" id="secMessages">
     <div class="card">
       <div class="row">
-        <input id="etSearch" class="grow" placeholder="Ник пользователя, например ivan">
-        <button class="btn" onclick="startChat()">Начать чат</button>
+        <input id="etSearch" class="grow" placeholder="Ник пользователя, например ivan" data-i18n-ph="searchPh">
+        <button class="btn" onclick="startChat()" data-i18n="startChatBtn">Начать чат</button>
+        <button class="btn gray" onclick="createGroupDialog()" data-i18n="createGroup">＋ Группа</button>
       </div>
       <div class="err" id="chatErr"></div>
     </div>
@@ -66,11 +67,11 @@
   <div class="sec" id="secProfile">
     <div class="card" id="profCard"></div>
     <div class="card">
-      <textarea id="wallText" rows="2" placeholder="Что нового?"></textarea>
+      <textarea id="wallText" rows="2" placeholder="Что нового?" data-i18n-ph="wallPh"></textarea>
       <div class="ahint" id="wallHint" style="display:none"></div>
       <div class="row" style="margin-top:8px">
         <button class="btn gray" onclick="attachMenu('wall')">📎</button>
-        <button class="btn grow" onclick="publishWallPost()">Опубликовать</button>
+        <button class="btn grow" onclick="publishWallPost()" data-i18n="publish">Опубликовать</button>
       </div>
     </div>
     <div id="myWall"></div>
@@ -87,10 +88,14 @@
   <div class="sec" id="secAbout">
     <div class="card" style="text-align:center;padding:24px">
       <div style="font-size:19px;font-weight:600">WkoNtakt.</div>
-      <div>Wrisknuk Corporations · 2026 г.</div>
-      <div style="margin-top:12px">Соцсеть основана на исходном коде мессенджера «PIK»</div>
-      <div class="dark" style="margin-top:8px">Разработчик «PIK»: Mikhan<br>Разработчик соцсети: Wrisknuk<br>Тестеры: Wrisknuk, Гусеница Фёдор</div>
-      <div class="dark" style="margin-top:12px">Версия: 3.0 web</div>
+      <div data-i18n="copyright">Wrisknuk Corporations · 2026 г.</div>
+      <div style="margin-top:12px" data-i18n="aboutBase">Соцсеть основана на исходном коде мессенджера «PIK»</div>
+      <div class="dark" style="margin-top:8px">
+        <span data-i18n="devPik">Разработчик «PIK»: Mikhan</span><br>
+        <span data-i18n="devSocial">Разработчик соцсети: Wrisknuk</span><br>
+        <span data-i18n="testers">Тестеры: Wrisknuk, Гусеница Фёдор</span>
+      </div>
+      <div class="dark" style="margin-top:12px" data-i18n="version">Версия: 3.0 web</div>
     </div>
   </div>
 </div>
@@ -112,15 +117,15 @@
   <div class="spn" id="stickPanel">
     <div class="row" style="margin-bottom:6px">
       <select id="packSel" class="grow" onchange="selPack(this.value)"></select>
-      <button class="btn gray" onclick="stickerPackMenu()">Паки</button>
+      <button class="btn gray" onclick="stickerPackMenu()" data-i18n="packs">Паки</button>
     </div>
     <div class="small" id="packLabel"></div>
-    <button class="btn gray" id="stInstall" style="display:none;margin:8px 0" onclick="installCurrentPublicPack()">Установить копию</button>
+    <button class="btn gray" id="stInstall" style="display:none;margin:8px 0" onclick="installCurrentPublicPack()" data-i18n="installCopy">Установить копию</button>
     <div class="sgrid" id="stGrid"></div>
   </div>
   <div class="comp">
     <button class="btn gray" onclick="attachMenu('chat')">📎</button>
-    <input id="etMessage" placeholder="Сообщение…">
+    <input id="etMessage" placeholder="Сообщение…" data-i18n-ph="messagePh">
     <button class="btn" onclick="doSend()">➤</button>
   </div>
 </div>
@@ -136,7 +141,7 @@
     <button class="ic" onclick="hideStory()">✕</button>
   </div>
   <div class="sc" id="svBox" onclick="nextStory()"></div>
-  <div class="small" style="text-align:center;padding:8px">Тап по экрану — следующая история</div>
+  <div class="small" style="text-align:center;padding:8px" data-i18n="storyHint">Тап по экрану — следующая история</div>
 </div>
 
 <!-- Модальное окно -->
@@ -169,7 +174,239 @@ const MAX_PHOTOS = 6;
 const MAX_STICKERS_PER_PACK = 24;
 const MAX_STICKER_PACKS = 10;
 const REACTIONS = ['👍', '❤️', '🔥', '😂', '😮'];
+const CIRCLE_MAX_MS = 60000; // кружок — не дольше минуты
 
+// ============================================================
+// i18n: СЛОВАРЬ И ПЕРЕКЛЮЧЕНИЕ ЯЗЫКА
+// ============================================================
+const i18n = {
+  ru: {
+    nickPh: 'Ник', nameRegPh: 'Имя (для регистрации)', passwordPh: 'Пароль',
+    login: 'Войти', register: 'Создать аккаунт',
+    messages: 'Сообщения', news: 'Новости', channels: 'Каналы', myPage: 'Моя страница', about: 'О нас',
+    menuSettings: 'Настройки', menuLogout: 'Выйти', profileTitle: 'Профиль',
+    startChatBtn: 'Начать чат', searchPh: 'Ник пользователя, например ivan',
+    publish: 'Опубликовать', wallPh: 'Что нового?',
+    copyright: 'Wrisknuk Corporations · 2026 г.',
+    aboutBase: 'Соцсеть основана на исходном коде мессенджера «PIK»',
+    devPik: 'Разработчик «PIK»: Mikhan', devSocial: 'Разработчик соцсети: Wrisknuk',
+    testers: 'Тестеры: Wrisknuk, Гусеница Фёдор', version: 'Версия: 3.0 web',
+    packs: 'Паки', installCopy: 'Установить копию', messagePh: 'Сообщение…',
+    storyHint: 'Тап по экрану — следующая история',
+    cancel: 'Отмена', close: 'Закрыть', done: 'Готово', save: 'Сохранить', create: 'Создать',
+    loading: 'Загрузка…', processing: 'Обработка…',
+    errPrefix: 'Ошибка: ', netError: 'Ошибка сети ({a})',
+    denied: 'Доступ запрещён — опубликуйте правила Firestore в консоли Firebase',
+    needIndex: 'Нужен индекс: {a}',
+    authInProgress: 'Выполняется вход…', regInProgress: 'Создание аккаунта…', autoLoginText: 'Вход…',
+    fillAll: 'Заполните ник, имя и пароль',
+    nickRule: 'Ник: 3–20 символов, латиница, цифры и _',
+    nickTaken: 'Этот ник уже занят', badCreds: 'Неверный ник или пароль',
+    weakPassword: 'Пароль слишком короткий (минимум 6 символов)', noName: 'Без имени',
+    userNotFound: 'Пользователь @{a} не найден', fileNotFound: 'Файл не найден',
+    chunkFail: 'Часть файла не загрузилась — попробуйте ещё раз', imgFail: 'Не удалось загрузить',
+    yesterday: 'Вчера', unreadDivider: 'Непрочитанные сообщения',
+    m1: 'янв', m2: 'фев', m3: 'мар', m4: 'апр', m5: 'мая', m6: 'июн',
+    m7: 'июл', m8: 'авг', m9: 'сен', m10: 'окт', m11: 'ноя', m12: 'дек',
+    chat: 'Чат', noChats: 'Чатов пока нет. Введите ник сверху, чтобы начать переписку.',
+    youPrefix: 'Вы: ', companion: 'Собеседник', you: 'Вы', edited: '(изменено)',
+    sticker: 'Стикер', voiceMsg: 'Голосовое сообщение', voice: 'Голосовое',
+    photo: 'Фото', photosN: 'Фото ({a})', message: 'Сообщение', video: 'Видео',
+    audioPrefix: 'Аудио: {a}', pollPrefix: '📊 {a}', audio: 'Аудио', fileWord: 'файл',
+    photosSummary: 'Фото: {a}', voiceAttached: 'Голос приложен',
+    audioSummary: 'Аудио: {a}', videoAttached: 'Видео приложено', pollSummary: 'Опрос: {a}',
+    reply: 'Ответить', edit: 'Изменить', del: 'Удалить',
+    delConfirm: 'Удалить сообщение? Оно будет удалено для всех участников.',
+    playFail: 'Не удалось проиграть «{a}» (~{b} КБ).', hexHead: 'Начало файла: {a}',
+    download: '⬇ Скачать файл', mediaFile: 'Медиафайл', fileTooBig: 'Файл больше {a} МБ',
+    pollQuestionPh: 'Вопрос', pollOptionsPh: 'Варианты, каждый с новой строки (от 2 до 6)',
+    needQandOpts: 'Нужен вопрос и хотя бы 2 варианта',
+    attachTitle: 'Прикрепить',
+    photosLimit: 'Фото (до 6)', audioLimit: 'Аудио (до 5 МБ)', videoLimit: 'Видео (до 5 МБ)',
+    poll: 'Опрос', stickers: 'Стикеры',
+    editingLabel: 'Изменение: ',
+    loadErrorPrefix: 'Ошибка загрузки: ', editFailPrefix: 'Ошибка правки: ',
+    sendFailPrefix: 'Ошибка отправки: ', voteFailPrefix: 'Ошибка голосования: ',
+    playErrPrefix: 'Ошибка воспроизведения: ', videoErrPrefix: 'Ошибка видео: ',
+    feedErrPrefix: 'Ошибка ленты: ', wallErrPrefix: 'Ошибка стены: ',
+    recordingHint: 'Идёт запись… ещё раз 📎 — отправить', micFail: 'Микрофон недоступен: {a}',
+    loadingVideo: 'Загрузка видео…', imgOpenFail: 'Не удалось открыть изображение',
+    noPosts: 'Постов пока нет.', noWall: 'Записей нет.', author: 'Автор', post: 'Пост',
+    delPostConfirm: 'Удалить пост безвозвратно?', deleted: 'Удалено',
+    status: 'Статус:', statusPh: 'Статус', statusSaved: 'Статус обновлён', avatarSaved: 'Аватар обновлён',
+    namePh: 'Имя', usernamePh: 'Юзернейм (латиница/цифры/_)',
+    nameEmpty: 'Имя не может быть пустым', nameTooLong: 'Имя слишком длинное',
+    userRule: 'Юзернейм: латиница/цифры/_, 3–32 символа, начинается с буквы',
+    usernameTaken: 'Юзернейм @{a} уже занят', usernameTakenChan: 'Юзернейм @{a} уже занят каналом',
+    editProfile: 'Редактировать профиль', writeBtn: '💬 Написать',
+    createChannel: '＋ Создать канал', noChannels: 'Каналов пока нет.', channel: 'Канал',
+    subscribers: 'подписчиков: {a}', yourChannel: 'ваш канал',
+    backBtn: '← Назад', authorPrefix: 'Автор: ', subscribe: 'Подписаться', subscribed: '✓ Вы подписаны',
+    noChannelPosts: 'Постов в канале пока нет.',
+    channelNamePh: 'Название канала', channelHandlePh: 'Ник канала, например news (необязательно)',
+    aboutPh: 'Описание (необязательно)', channelPhoto: 'Фото канала',
+    handleClearPh: 'Ник канала (@…), пусто — убрать',
+    handleRule: 'Ник: латиница/цифры/_, 3–32 символа', handleTaken: 'Ник @{a} уже занят',
+    saved: 'Сохранено', channelPublish: 'Публикация в канале', postTextPh: 'Текст поста',
+    pollQPh: 'Вопрос опроса', pollOptsPh2: 'Варианты через запятую или с новой строки (от 2 до 6)',
+    enterName: 'Введите название', emptyPost: 'Пусто — нечего публиковать',
+    onlyOwner: 'Писать в канал может только владелец',
+    newStory: 'Новая история', photoStory: 'Фото', videoStory: 'Видео (до 7 сек)',
+    storyPublished: 'История опубликована', videoTooBig: 'Видео больше 700 КБ',
+    videoTooLong: 'Видео дольше 7 секунд', storyErrPrefix: 'Истории: ',
+    pickPackFirst: 'Сначала выберите или создайте пак', packMax: 'В паке максимум {a} стикеров',
+    packNamePh: 'Название пака', newPack: 'Новый пак стикеров',
+    maxPacks: 'Максимум {a} паков на пользователя', pack: 'Пак',
+    noPacks: 'Паков нет — создайте через «Паки»', viewPublic: '🌐 Смотреть общие паки',
+    newPackBtn: '＋ Создать новый пак', deletePack: '🗑 Удалить выбранный пак',
+    delPackConfirm: 'Пак «{a}» и все его стикеры будут удалены.',
+    unshare: '🔒 Убрать из общих', share: '🌐 Сделать пак общим',
+    packPublic: 'Пак теперь виден всем', packHidden: 'Пак скрыт из общих',
+    publicPacksTitle: 'Общие паки', fromX: 'от {a}', noPublic: 'Общих паков пока нет',
+    installing: 'Устанавливаем копию…', packInstalled: 'Пак установлен', copySuffix: ' (копия)',
+    installFailPrefix: 'Ошибка установки: ',
+    loadingPacks: 'Загрузка паков…', packsErrPrefix: 'Ошибка паков: ',
+    publicPackInfo: '🌐 {a} · от {b} ({c})',
+    theme: 'Тема', lightTheme: '☀ Светлая', darkTheme: '🌙 Тёмная',
+    msgFont: 'Размер текста в чатах: {a} px', uiScale: 'Масштаб интерфейса: {a}%',
+    wallpaper: 'Обои в чатах', pickWall: 'Выбрать обои', resetWall: 'Сбросить обои',
+    wallSet: 'Обои установлены', wallTooBig: 'Картинка слишком большая', wallCleared: 'Обои сброшены',
+    settings: 'Настройки', channelSettings: 'Настройки канала',
+    language: 'Язык', russian: 'Русский', english: 'English',
+    createGroup: '＋ Группа', groupNamePh: 'Название группы',
+    groupMembersPh: 'Участники: ники через запятую или пробел',
+    needMembers: 'Добавьте хотя бы одного участника',
+    group: 'Группа', membersLabel: 'Участники',
+    leaveGroup: '🚪 Выйти из группы', leftGroup: 'Вы вышли из группы',
+    circle: '⏺ Кружок', circleAttached: 'Кружок приложен',
+    circleHint: 'Идёт запись кружка… ещё раз 📎 — отправить (до 60 сек)'
+  },
+  en: {
+    nickPh: 'Username', nameRegPh: 'Name (for sign-up)', passwordPh: 'Password',
+    login: 'Log in', register: 'Create account',
+    messages: 'Messages', news: 'News', channels: 'Channels', myPage: 'My page', about: 'About',
+    menuSettings: 'Settings', menuLogout: 'Log out', profileTitle: 'Profile',
+    startChatBtn: 'Start chat', searchPh: 'Username, e.g. ivan',
+    publish: 'Publish', wallPh: "What's new?",
+    copyright: 'Wrisknuk Corporations · 2026',
+    aboutBase: 'This social network is based on the source code of the “PIK” messenger',
+    devPik: '“PIK” developer: Mikhan', devSocial: 'Social network developer: Wrisknuk',
+    testers: 'Testers: Wrisknuk, Gusenitsa Fyodor', version: 'Version: 3.0 web',
+    packs: 'Packs', installCopy: 'Install copy', messagePh: 'Message…',
+    storyHint: 'Tap the screen — next story',
+    cancel: 'Cancel', close: 'Close', done: 'Done', save: 'Save', create: 'Create',
+    loading: 'Loading…', processing: 'Processing…',
+    errPrefix: 'Error: ', netError: 'Network error ({a})',
+    denied: 'Access denied — publish your Firestore rules in the Firebase console',
+    needIndex: 'Index required: {a}',
+    authInProgress: 'Signing in…', regInProgress: 'Creating account…', autoLoginText: 'Signing in…',
+    fillAll: 'Fill in username, name and password',
+    nickRule: 'Username: 3–20 chars, latin letters, digits and _',
+    nickTaken: 'This username is taken', badCreds: 'Wrong username or password',
+    weakPassword: 'Password is too short (at least 6 characters)', noName: 'No name',
+    userNotFound: 'User @{a} not found', fileNotFound: 'File not found',
+    chunkFail: 'A part of the file failed to load — try again', imgFail: 'Failed to load',
+    yesterday: 'Yesterday', unreadDivider: 'Unread messages',
+    m1: 'Jan', m2: 'Feb', m3: 'Mar', m4: 'Apr', m5: 'May', m6: 'Jun',
+    m7: 'Jul', m8: 'Aug', m9: 'Sep', m10: 'Oct', m11: 'Nov', m12: 'Dec',
+    chat: 'Chat', noChats: 'No chats yet. Enter a username above to start chatting.',
+    youPrefix: 'You: ', companion: 'Companion', you: 'You', edited: '(edited)',
+    sticker: 'Sticker', voiceMsg: 'Voice message', voice: 'Voice',
+    photo: 'Photo', photosN: 'Photos ({a})', message: 'Message', video: 'Video',
+    audioPrefix: 'Audio: {a}', pollPrefix: '📊 {a}', audio: 'Audio', fileWord: 'file',
+    photosSummary: 'Photos: {a}', voiceAttached: 'Voice attached',
+    audioSummary: 'Audio: {a}', videoAttached: 'Video attached', pollSummary: 'Poll: {a}',
+    reply: 'Reply', edit: 'Edit', del: 'Delete',
+    delConfirm: 'Delete this message? It will be removed for everyone.',
+    playFail: 'Cannot play “{a}” (~{b} KB).', hexHead: 'File head: {a}',
+    download: '⬇ Download file', mediaFile: 'Media file', fileTooBig: 'File is larger than {a} MB',
+    pollQuestionPh: 'Question', pollOptionsPh: 'Options, one per line (2 to 6)',
+    needQandOpts: 'Need a question and at least 2 options',
+    attachTitle: 'Attach',
+    photosLimit: 'Photos (up to 6)', audioLimit: 'Audio (up to 5 MB)', videoLimit: 'Video (up to 5 MB)',
+    poll: 'Poll', stickers: 'Stickers',
+    editingLabel: 'Editing: ',
+    loadErrorPrefix: 'Load error: ', editFailPrefix: 'Edit error: ',
+    sendFailPrefix: 'Send error: ', voteFailPrefix: 'Voting error: ',
+    playErrPrefix: 'Playback error: ', videoErrPrefix: 'Video error: ',
+    feedErrPrefix: 'Feed error: ', wallErrPrefix: 'Wall error: ',
+    recordingHint: 'Recording… tap 📎 again to send', micFail: 'Microphone unavailable: {a}',
+    loadingVideo: 'Loading video…', imgOpenFail: 'Failed to open image',
+    noPosts: 'No posts yet.', noWall: 'No posts.', author: 'Author', post: 'Post',
+    delPostConfirm: 'Delete this post permanently?', deleted: 'Deleted',
+    status: 'Status:', statusPh: 'Status', statusSaved: 'Status updated', avatarSaved: 'Avatar updated',
+    namePh: 'Name', usernamePh: 'Username (latin/digits/_)',
+    nameEmpty: 'Name cannot be empty', nameTooLong: 'Name is too long',
+    userRule: 'Username: latin/digits/_, 3–32 chars, starts with a letter',
+    usernameTaken: 'Username @{a} is already taken', usernameTakenChan: 'Username @{a} is taken by a channel',
+    editProfile: 'Edit profile', writeBtn: '💬 Message',
+    createChannel: '＋ Create channel', noChannels: 'No channels yet.', channel: 'Channel',
+    subscribers: 'subscribers: {a}', yourChannel: 'your channel',
+    backBtn: '← Back', authorPrefix: 'Author: ', subscribe: 'Subscribe', subscribed: '✓ Subscribed',
+    noChannelPosts: 'No posts in this channel yet.',
+    channelNamePh: 'Channel name', channelHandlePh: 'Channel handle, e.g. news (optional)',
+    aboutPh: 'Description (optional)', channelPhoto: 'Channel photo',
+    handleClearPh: 'Channel handle (@…), empty to remove',
+    handleRule: 'Handle: latin/digits/_, 3–32 chars', handleTaken: 'Handle @{a} is already taken',
+    saved: 'Saved', channelPublish: 'Publish to channel', postTextPh: 'Post text',
+    pollQPh: 'Poll question', pollOptsPh2: 'Options separated by commas or new lines (2 to 6)',
+    enterName: 'Enter a name', emptyPost: 'Nothing to publish',
+    onlyOwner: 'Only the owner can post to the channel',
+    newStory: 'New story', photoStory: 'Photo', videoStory: 'Video (up to 7 sec)',
+    storyPublished: 'Story published', videoTooBig: 'Video is larger than 700 KB',
+    videoTooLong: 'Video is longer than 7 seconds', storyErrPrefix: 'Stories: ',
+    pickPackFirst: 'Pick or create a pack first', packMax: 'A pack holds up to {a} stickers',
+    packNamePh: 'Pack name', newPack: 'New sticker pack',
+    maxPacks: 'Up to {a} packs per user', pack: 'Pack',
+    noPacks: 'No packs — create one via “Packs”', viewPublic: '🌐 Browse public packs',
+    newPackBtn: '＋ Create new pack', deletePack: '🗑 Delete selected pack',
+    delPackConfirm: 'Pack “{a}” and all its stickers will be deleted.',
+    unshare: '🔒 Make private', share: '🌐 Make public',
+    packPublic: 'Pack is now visible to everyone', packHidden: 'Pack hidden from public',
+    publicPacksTitle: 'Public packs', fromX: 'by {a}', noPublic: 'No public packs yet',
+    installing: 'Installing copy…', packInstalled: 'Pack installed', copySuffix: ' (copy)',
+    installFailPrefix: 'Install error: ',
+    loadingPacks: 'Loading packs…', packsErrPrefix: 'Packs error: ',
+    publicPackInfo: '🌐 {a} · by {b} ({c})',
+    theme: 'Theme', lightTheme: '☀ Light', darkTheme: '🌙 Dark',
+    msgFont: 'Chat text size: {a} px', uiScale: 'Interface scale: {a}%',
+    wallpaper: 'Chat wallpaper', pickWall: 'Choose wallpaper', resetWall: 'Reset wallpaper',
+    wallSet: 'Wallpaper set', wallTooBig: 'Image is too large', wallCleared: 'Wallpaper cleared',
+    settings: 'Settings', channelSettings: 'Channel settings',
+    language: 'Language', russian: 'Русский', english: 'English',
+    createGroup: '＋ Group', groupNamePh: 'Group name',
+    groupMembersPh: 'Members: usernames, comma or space separated',
+    needMembers: 'Add at least one member',
+    group: 'Group', membersLabel: 'Members',
+    leaveGroup: '🚪 Leave group', leftGroup: 'You left the group',
+    circle: '⏺ Video circle', circleAttached: 'Circle attached',
+    circleHint: 'Recording circle… tap 📎 again to send (up to 60 sec)'
+  }
+};
+
+let lang = localStorage.getItem('lang') || 'ru';
+
+function t(key, vars) {
+  let s = (i18n[lang] && i18n[lang][key]) || i18n.ru[key] || key;
+  if (vars) {
+    for (const k in vars) s = s.replace(new RegExp('\\{' + k + '\\}', 'g'), vars[k]);
+  }
+  return s;
+}
+
+function setLang(l) {
+  lang = l;
+  localStorage.setItem('lang', l);
+  location.reload();
+}
+
+function toggleLang() { setLang(lang === 'ru' ? 'en' : 'ru'); }
+
+function applyTranslations() {
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-i18n]').forEach(n => { n.textContent = t(n.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-ph]').forEach(n => { n.placeholder = t(n.dataset.i18nPh); });
+}
 // ============================================================
 // СОСТОЯНИЕ
 // ============================================================
@@ -230,7 +467,8 @@ function toNumber(v) {
   return isNaN(n) ? 0 : n;
 }
 
-const MONTHS = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
+// Месяцы и «Вчера» зависят от языка — берём из словаря через ключи m1..m12
+const MONTHS_KEYS = ['m1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7', 'm8', 'm9', 'm10', 'm11', 'm12'];
 
 function formatStamp(ts) {
   if (!ts) return '';
@@ -238,8 +476,8 @@ function formatStamp(ts) {
   const hm = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
   const dayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
   if (ts >= dayStart) return hm;
-  if (ts >= dayStart - 86400000) return 'Вчера, ' + hm;
-  let s = d.getDate() + ' ' + MONTHS[d.getMonth()];
+  if (ts >= dayStart - 86400000) return t('yesterday') + ', ' + hm;
+  let s = d.getDate() + ' ' + t(MONTHS_KEYS[d.getMonth()]);
   if (d.getFullYear() !== now.getFullYear()) s += ' ' + d.getFullYear();
   return s + ', ' + hm;
 }
@@ -252,10 +490,10 @@ function el(tag, className, html) {
 }
 
 function toast(message) {
-  const t = el('div', '', esc(message));
-  t.style.cssText = 'position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#333;color:#fff;padding:8px 16px;border-radius:6px;z-index:99';
-  document.body.appendChild(t);
-  setTimeout(() => t.remove(), 2600);
+  const t2 = el('div', '', esc(message));
+  t2.style.cssText = 'position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#333;color:#fff;padding:8px 16px;border-radius:6px;z-index:99';
+  document.body.appendChild(t2);
+  setTimeout(() => t2.remove(), 2600);
 }
 
 function clearNode(node) {
@@ -304,8 +542,8 @@ function plainToFields(plain) {
   return out;
 }
 
-// ИСПРАВЛЕНО: токен подставляем только если он есть,
-// иначе уходим без Authorization — раньше шёл пустой "Bearer " и всё падало в 403
+// Токен подставляем только если он есть,
+// иначе уходим без Authorization — пустой "Bearer " давал 403
 function authHeaders() {
   const h = { 'Content-Type': 'application/json' };
   if (me.idToken) h.Authorization = 'Bearer ' + me.idToken;
@@ -318,10 +556,10 @@ async function responseError(r) {
   let msg = '';
   try { msg = (JSON.parse(body).error || {}).message || ''; } catch (e) { msg = body; }
   if (r.status === 401 || /PERMISSION_DENIED|insufficient permissions|Missing or insufficient/i.test(msg)) {
-    return 'Доступ запрещён — опубликуйте правила Firestore в консоли Firebase';
+    return t('denied');
   }
-  if (/index/i.test(msg)) return 'Нужен индекс: ' + msg;
-  return msg || ('Ошибка сети (' + r.status + ')');
+  if (/index/i.test(msg)) return t('needIndex', { a: msg });
+  return msg || t('netError', { a: r.status });
 }
 
 // При 401 (истёк idToken) молча перелогиниваемся сохранёнными данными и повторяем запрос
@@ -420,12 +658,12 @@ async function fsQuery(opts) {
 // ============================================================
 function authErrorText(json) {
   const m = (json && json.error && json.error.message) || '';
-  if (m.indexOf('EMAIL_EXISTS') >= 0) return 'Этот ник уже занят';
+  if (m.indexOf('EMAIL_EXISTS') >= 0) return t('nickTaken');
   if (m.indexOf('EMAIL_NOT_FOUND') >= 0 || m.indexOf('INVALID_LOGIN_CREDENTIALS') >= 0 || m.indexOf('INVALID_PASSWORD') >= 0) {
-    return 'Неверный ник или пароль';
+    return t('badCreds');
   }
-  if (m.indexOf('WEAK_PASSWORD') >= 0) return 'Пароль слишком короткий (минимум 6 символов)';
-  return m || 'Ошибка сети';
+  if (m.indexOf('WEAK_PASSWORD') >= 0) return t('weakPassword');
+  return m || t('netError', { a: '?' });
 }
 
 async function authRequest(endpoint, body) {
@@ -464,27 +702,26 @@ async function doLogin(username, password, save) {
 }
 
 async function uiLogin() {
-  $('liErr').textContent = 'Выполняется вход…';
+  $('liErr').textContent = t('authInProgress');
   try {
     await doLogin($('liUser').value, $('liPass').value, true);
     enterApp();
   } catch (e) {
-    $('liErr').textContent = 'Ошибка: ' + e.message;
+    $('liErr').textContent = t('errPrefix') + e.message;
   }
 }
 
-// ИСПРАВЛЕНО: порядок шагов. Раньше проверка ника шла ДО создания учётки
-// и с пустым токеном (403). Теперь: 1) создаём учётку, 2) проверяем ник уже
-// с реальным токеном, 3) если ник занят по-настоящему — удаляем созданную
-// учётку, 4) если документ ника указывает на удалённый аккаунт — займём ник.
+// Порядок шагов: 1) создаём учётку, 2) проверяем ник уже с реальным токеном,
+// 3) если ник занят по-настоящему — удаляем созданную учётку,
+// 4) если документ ника указывает на удалённый аккаунт — займём ник.
 async function uiReg() {
   const username = $('liUser').value.trim().toLowerCase();
   const name = $('liName').value.trim();
   const password = $('liPass').value;
-  $('liErr').textContent = 'Создание аккаунта…';
+  $('liErr').textContent = t('regInProgress');
   try {
-    if (!username || !name || !password) throw new Error('Заполните ник, имя и пароль');
-    if (!/^[a-z0-9_]{3,20}$/.test(username)) throw new Error('Ник: 3–20 символов, латиница, цифры и _');
+    if (!username || !name || !password) throw new Error(t('fillAll'));
+    if (!/^[a-z0-9_]{3,20}$/.test(username)) throw new Error(t('nickRule'));
 
     // 1. Сначала создаём учётку — токена ещё нет, поэтому проверку ника делаем ПОСЛЕ
     const j = await authRequest('signUp', {
@@ -508,7 +745,7 @@ async function uiReg() {
         // ник реально занят — удаляем только что созданную учётку, чтобы не оставлять мусор
         try { await authRequest('delete', { idToken: me.idToken }); } catch (e) {}
         me.idToken = ''; me.uid = '';
-        throw new Error('Этот ник уже занят');
+        throw new Error(t('nickTaken'));
       }
       // документ ника «мёртвый» (ссылается на удалённый аккаунт) — займём ник заново
     }
@@ -521,7 +758,7 @@ async function uiReg() {
     localStorage.setItem('wk_auth', JSON.stringify(savedCreds));
     enterApp();
   } catch (e) {
-    $('liErr').textContent = 'Ошибка: ' + e.message;
+    $('liErr').textContent = t('errPrefix') + e.message;
   }
 }
 
@@ -538,7 +775,7 @@ function enterApp() {
 }
 
 function updateDrawerHeader() {
-  $('dName').textContent = me.name || 'Без имени';
+  $('dName').textContent = me.name || t('noName');
   $('dUser').textContent = '@' + me.username;
   if (me.avatar) $('dAv').src = base64ToDataUrl(me.avatar);
 }
@@ -644,7 +881,8 @@ function binaryToBlobUrl(b64, mime) {
   return URL.createObjectURL(new Blob([bytes], { type: mime || 'application/octet-stream' }));
 }
 
-// Первый кадр видео как миниатюра — аналог MediaMetadataRetriever в приложении
+// Первый кадр видео как миниатюра — аналог MediaMetadataRetriever в приложении.
+// Принимает и File, и Blob (кружок приходит Blob'ом).
 function getVideoThumbnail(file) {
   return new Promise(resolve => {
     const video = document.createElement('video');
@@ -698,7 +936,7 @@ async function uploadFile(b64) {
 async function downloadFile(fileId) {
   const meta = await fsGet('files/' + fileId);
   const total = toNumber(meta.chunks);
-  if (total <= 0) throw new Error('Файл не найден');
+  if (total <= 0) throw new Error(t('fileNotFound'));
   const parts = new Array(total);
   await Promise.all(Array.from({ length: total }, (_, i) =>
     fsGet('files/' + fileId + '/chunks/' + i)
@@ -707,7 +945,7 @@ async function downloadFile(fileId) {
   ));
   let data = '';
   for (let i = 0; i < parts.length; i++) {
-    if (parts[i] == null) throw new Error('Часть файла не загрузилась — попробуйте ещё раз');
+    if (parts[i] == null) throw new Error(t('chunkFail'));
     data += parts[i];
   }
   return data;
@@ -750,27 +988,30 @@ async function loadImg(node) {
     if (b64) node.src = base64ToDataUrl(b64);
     else node.removeAttribute('src');
   } catch (e) {
-    node.alt = 'Не удалось загрузить';
+    node.alt = t('imgFail');
   }
 }
 
 // ============================================================
 // НАВИГАЦИЯ ПО РАЗДЕЛАМ
 // ============================================================
-const SECTION_TITLES = {
-  messages: 'Сообщения',
-  news: 'Новости',
-  channels: 'Каналы',
-  profile: 'Моя страница',
-  user: 'Профиль',
-  about: 'О нас'
-};
+function sectionTitle(section) {
+  const titles = {
+    messages: t('messages'),
+    news: t('news'),
+    channels: t('channels'),
+    profile: t('myPage'),
+    user: t('profileTitle'),
+    about: t('about')
+  };
+  return titles[section] || 'WkoNtakt';
+}
 
 function show(section) {
   document.querySelectorAll('.sec').forEach(s => s.classList.remove('active'));
   const target = $('sec' + section.charAt(0).toUpperCase() + section.slice(1));
   if (target) target.classList.add('active');
-  $('topTitle').textContent = SECTION_TITLES[section] || 'WkoNtakt';
+  $('topTitle').textContent = sectionTitle(section);
   $('drawer').classList.remove('open');
   if (section === 'messages') loadChats();
   else if (section === 'news') { loadFeed(); loadStories(); }
@@ -802,35 +1043,42 @@ async function loadChats() {
         id: doc.id,
         updatedAt: toNumber(entry.updatedAt),
         lastText: entry.lastText || '',
-        lastSender: entry.lastSender || ''
+        lastSender: entry.lastSender || '',
+        unread: toNumber(entry.unread)
       };
-      const otherUid = entry.otherUid || '';
-      if (otherUid) {
-        chat.otherUid = otherUid;
-        const u = await getUser(otherUid);
-        chat.title = u.name;
-        chat.avatar = u.avatar;
+      if (entry.isGroup) {
+        chat.isGroup = true;
+        chat.title = entry.title || t('group');
+        chat.avatar = entry.avatar || '';
       } else {
-        // запасной путь: краткие данные не заполнены — читаем сам чат
-        try {
-          const f = await fsGet('chats/' + doc.id);
-          const members = Object.keys(f.members || {});
-          if (f.lastMessage) {
-            chat.lastText = f.lastMessage.text || '';
-            chat.lastSender = f.lastMessage.senderId || '';
+        const otherUid = entry.otherUid || '';
+        if (otherUid) {
+          chat.otherUid = otherUid;
+          const u = await getUser(otherUid);
+          chat.title = u.name;
+          chat.avatar = u.avatar;
+        } else {
+          // запасной путь: краткие данные не заполнены — читаем сам чат
+          try {
+            const f = await fsGet('chats/' + doc.id);
+            const members = Object.keys(f.members || {});
+            if (f.lastMessage) {
+              chat.lastText = f.lastMessage.text || '';
+              chat.lastSender = f.lastMessage.senderId || '';
+            }
+            chat.updatedAt = toNumber(f.updatedAt) || chat.updatedAt;
+            const other = members.find(uid => uid !== me.uid);
+            if (other) {
+              chat.otherUid = other;
+              const u = await getUser(other);
+              chat.title = u.name;
+              chat.avatar = u.avatar;
+            } else {
+              chat.title = t('chat');
+            }
+          } catch (e) {
+            continue;
           }
-          chat.updatedAt = toNumber(f.updatedAt) || chat.updatedAt;
-          const other = members.find(uid => uid !== me.uid);
-          if (other) {
-            chat.otherUid = other;
-            const u = await getUser(other);
-            chat.title = u.name;
-            chat.avatar = u.avatar;
-          } else {
-            chat.title = 'Чат';
-          }
-        } catch (e) {
-          continue;
         }
       }
       chats.push(chat);
@@ -838,7 +1086,7 @@ async function loadChats() {
     chats.sort((a, b) => b.updatedAt - a.updatedAt);
     renderChatList();
   } catch (e) {
-    toast('Ошибка: ' + e.message);
+    toast(t('errPrefix') + e.message);
   }
 }
 
@@ -846,7 +1094,7 @@ function renderChatList() {
   const box = $('chatList');
   clearNode(box);
   if (!chats.length) {
-    box.appendChild(el('div', 'card dark', 'Чатов пока нет. Введите ник сверху, чтобы начать переписку.'));
+    box.appendChild(el('div', 'card dark', t('noChats')));
     return;
   }
   for (const chat of chats) {
@@ -855,25 +1103,36 @@ function renderChatList() {
     av.className = 'av';
     if (chat.avatar) av.src = base64ToDataUrl(chat.avatar);
     row.appendChild(av);
-    const preview = (chat.lastSender === me.uid && chat.lastText ? 'Вы: ' : '') + (chat.lastText || '');
+    const preview = (chat.lastSender === me.uid && chat.lastText ? t('youPrefix') : '') + (chat.lastText || '');
     row.appendChild(el('div', 'grow',
-      '<div class="blue" style="font-weight:600">' + esc(chat.title || 'Чат') + '</div>' +
+      '<div class="blue" style="font-weight:600">' + esc(chat.title || t('chat')) + '</div>' +
       '<div class="dark small">' + esc(preview) + '</div>'
     ));
-    row.appendChild(el('div', 'small', formatStamp(chat.updatedAt)));
+    const right = el('div', 'small');
+    right.style.cssText = 'display:flex;flex-direction:column;align-items:flex-end;gap:4px';
+    right.appendChild(el('div', '', formatStamp(chat.updatedAt)));
+    if (chat.unread > 0) {
+      const badge = el('div', '', String(chat.unread));
+      badge.style.cssText = 'background:#5181b8;color:#fff;border-radius:10px;padding:1px 7px;font-size:12px';
+      right.appendChild(badge);
+    }
+    row.appendChild(right);
     row.onclick = () => openChat(chat.id);
     box.appendChild(row);
   }
 }
 
-async function startChat() {
-  const username = $('etSearch').value.trim().toLowerCase().replace(/^@/, '');
+// ИСПРАВЛЕНО: раньше здесь была вторая функция startChat(username), которая
+// перезаписывала основную и вызывала саму себя — бесконечная рекурсия.
+// Теперь startChat принимает ник аргументом или берёт его из поля поиска.
+async function startChat(username) {
+  username = String(username || $('etSearch').value || '').trim().toLowerCase().replace(/^@/, '');
   if (!username) return;
   $('chatErr').textContent = '';
   try {
     const uDoc = await fsGet('usernames/' + username);
     const otherUid = uDoc.uid || '';
-    if (!otherUid) throw new Error('Пользователь @' + username + ' не найден');
+    if (!otherUid) throw new Error(t('userNotFound', { a: username }));
 
     // каноничный id: меньший uid первым — чат один и у вас, и у собеседника
     const a = me.uid < otherUid ? me.uid : otherUid;
@@ -916,7 +1175,7 @@ async function startChat() {
     $('etSearch').value = '';
     openChat(chatId);
   } catch (e) {
-    $('chatErr').textContent = 'Ошибка: ' + e.message;
+    $('chatErr').textContent = t('errPrefix') + e.message;
   }
 }
 
@@ -937,6 +1196,8 @@ function parseMessage(id, f) {
     video: f.video || '',
     videoName: f.videoName || '',
     videoThumb: f.videoThumb || '',
+    circle: f.circle || '',
+    circleThumb: f.circleThumb || '',
     sticker: f.sticker || '',
     pollQuestion: f.pollQuestion || '',
     pollOptions: f.pollOptions || [],
@@ -974,12 +1235,27 @@ function openChat(chatId) {
       $('chatAv').onclick = () => openUserProfile(uid);
     });
   } else {
-    $('chatTitle').textContent = 'Чат';
+    $('chatTitle').textContent = t('chat');
+  }
+
+  // для группы: название, аватар и список участников из документа чата
+  if (chatId.startsWith('gr_')) {
+    fsGet('chats/' + chatId).then(f => {
+      if ((f.type || '') !== 'group') return;
+      currentChat.isGroup = true;
+      currentChat.members = Object.keys(f.members || {});
+      currentChat.title = f.title || t('group');
+      $('chatTitle').textContent = currentChat.title;
+      if (f.avatar) $('chatAv').src = base64ToDataUrl(f.avatar);
+      $('chatTitle').onclick = () => groupInfoDialog();
+      $('chatAv').onclick = () => groupInfoDialog();
+    }).catch(() => {});
   }
 
   refreshChat();
   clearInterval(chatTimer);
   chatTimer = setInterval(refreshChat, 4000);
+  applyChatWallToOpen();
 }
 
 function closeChat() {
@@ -1009,6 +1285,7 @@ async function refreshChat() {
       try {
         const f = await fsGet('chats/' + currentChat.id);
         lastChatUpdatedAt = toNumber(f.updatedAt);
+        currentChat.otherReadTs = toNumber(f.readTs && f.readTs[otherUidOf(currentChat.id)]);
       } catch (e) {}
       chatFullyLoaded = true;
       await fillPollData(messages);
@@ -1021,6 +1298,7 @@ async function refreshChat() {
     const updatedAt = toNumber(f.updatedAt);
     if (updatedAt === lastChatUpdatedAt) return;
     lastChatUpdatedAt = updatedAt;
+    currentChat.otherReadTs = toNumber(f.readTs && f.readTs[otherUidOf(currentChat.id)]);
 
     // удалённые сообщения вычисляем по списку идентификаторов
     try {
@@ -1054,7 +1332,7 @@ async function refreshChat() {
       renderMessages(true);
     }
   } catch (e) {
-    toast('Ошибка загрузки: ' + e.message);
+    toast(t('loadErrorPrefix') + e.message);
   }
 }
 
@@ -1099,7 +1377,7 @@ function renderMessages(scrollToBottom) {
   let dividerShown = false;
   messages.forEach(m => {
     if (unreadBoundary !== null && !dividerShown && !m.mine && m.createdAt >= unreadBoundary) {
-      box.appendChild(el('div', 'unread-divider', 'Непрочитанные сообщения'));
+      box.appendChild(el('div', 'unread-divider', t('unreadDivider')));
       dividerShown = true;
     }
     box.appendChild(renderMessageRow(m));
@@ -1110,12 +1388,20 @@ function renderMessages(scrollToBottom) {
   else box.scrollTop = prevScroll;
 
   // Если всё сообщение видно (пролистали до низа или открыли чат) — помечаем чат прочитанным.
-  // Это обновление именно ПОСЛЕ отрисовки, поэтому разделитель на текущем экране не пропадает.
+  // Обновление ПОСЛЕ отрисовки, поэтому разделитель на текущем экране не пропадает.
   if (scrollToBottom || wasAtBottom) {
     try {
       const store = JSON.parse(localStorage.getItem('wk_lastread') || '{}');
-      store[currentChat.id] = Date.now();
-      localStorage.setItem('wk_lastread', JSON.stringify(store));
+      if (store[currentChat.id] !== Date.now()) {
+        store[currentChat.id] = Date.now();
+        localStorage.setItem('wk_lastread', JSON.stringify(store));
+        // сообщаем собеседнику, что дочитали: пишем своё время в readTs чата
+        fsSet('chats/' + currentChat.id, { ['readTs.' + me.uid]: store[currentChat.id] }).catch(() => {});
+        // сбрасываем свой счётчик непрочитанных
+        fsSet('userChats/' + me.uid + '/chats/' + currentChat.id, { unread: 0 }).catch(() => {});
+        const mine = chats.find(c => c.id === currentChat.id);
+        if (mine) { mine.unread = 0; renderChatList(); }
+      }
     } catch (e) {}
   }
 }
@@ -1177,16 +1463,16 @@ function offerDownload(b64, name, mime) {
   } catch (e) {}
   const sizeKb = Math.round(s.length * 3 / 4 / 1024);
   const box = el('div');
-  box.appendChild(el('div', 'small', 'Не удалось проиграть «' + esc(name || 'файл') + '» (~' + sizeKb + ' КБ).'));
-  if (hexHead) box.appendChild(el('div', 'small', 'Начало файла: ' + hexHead));
+  box.appendChild(el('div', 'small', t('playFail', { a: name || t('fileWord'), b: sizeKb })));
+  if (hexHead) box.appendChild(el('div', 'small', t('hexHead', { a: hexHead })));
   const link = document.createElement('a');
   link.href = binaryToBlobUrl(s, mime || 'application/octet-stream');
   link.download = name || 'file';
-  link.textContent = '⬇ Скачать файл';
+  link.textContent = t('download');
   link.className = 'btn gray';
   link.style.cssText = 'display:inline-block;margin-top:10px;text-decoration:none';
   box.appendChild(link);
-  modal('Медиафайл', box, [{ t: 'Закрыть' }]);
+  modal(t('mediaFile'), box, [{ t: t('close') }]);
 }
 
 function renderMessageRow(m) {
@@ -1208,7 +1494,7 @@ function renderMessageRow(m) {
   }
 
   const bubble = el('div', 'bub');
-  const who = m.mine ? 'Вы' : (m.senderName || 'Собеседник');
+  const who = m.mine ? t('you') : (m.senderName || t('companion'));
   let meta = esc(who) + ' · ' + formatStamp(m.createdAt);
   if (m.mine) meta += ' · ' + (m.createdAt <= otherReadTs ? '✓✓' : '✓');
   bubble.appendChild(el('div', 'meta', meta));
@@ -1216,6 +1502,20 @@ function renderMessageRow(m) {
   if (m.replyToId) {
     bubble.appendChild(el('div', 'quote',
       '↩ ' + esc(m.replyToName || '') + ': ' + esc(m.replyToText || '')));
+  }
+
+  if (m.circle) {
+    if (m.circleThumb) {
+      const c = document.createElement('img');
+      c.className = 'circle';
+      c.dataset.ref = m.circleThumb;
+      c.onclick = () => playVideo(m.circle, 'circle.webm');
+      bubble.appendChild(c);
+    } else {
+      const pb = el('button', 'btn gray', '▶ ' + t('circle'));
+      pb.onclick = () => playVideo(m.circle, 'circle.webm');
+      bubble.appendChild(pb);
+    }
   }
 
   if (m.sticker) {
@@ -1233,18 +1533,18 @@ function renderMessageRow(m) {
       vt.onclick = () => playVideo(m.video, m.videoName);
       bubble.appendChild(vt);
     }
-    const link = el('div', 'blue', '▶ ' + esc(m.videoName ?? 'Видео'));
+    const link = el('div', 'blue', '▶ ' + esc(m.videoName ?? t('video')));
     link.style.cursor = 'pointer';
     link.onclick = () => playVideo(m.video, m.videoName);
     bubble.appendChild(link);
   }
 
-  if (m.voice) bubble.appendChild(playButton(m.id, m.voice, '▶ Голосовое', 'voice.aac'));
-  if (m.audio) bubble.appendChild(playButton(m.id, m.audio, '▶ ' + (m.audioName || 'Аудио'), m.audioName));
+  if (m.voice) bubble.appendChild(playButton(m.id, m.voice, '▶ ' + t('voice'), 'voice.aac'));
+  if (m.audio) bubble.appendChild(playButton(m.id, m.audio, '▶ ' + (m.audioName || t('audio')), m.audioName));
 
   if (m.pollQuestion) {
     const pollBox = el('div');
-    pollBox.appendChild(el('div', '', '📊 ' + esc(m.pollQuestion)));
+    pollBox.appendChild(el('div', '', t('pollPrefix', { a: m.pollQuestion })));
     m.pollOptions.forEach((option, idx) => {
       const btn = el('button', 'poll-opt' + (m.myPollVote === idx ? ' mine' : ''));
       btn.textContent = option + ' · ' + ((m.pollCounts || {})[idx] || 0) + (m.myPollVote === idx ? ' ✓' : '');
@@ -1271,7 +1571,7 @@ function renderMessageRow(m) {
 
   if (m.text) {
     bubble.appendChild(el('div', '',
-      linkify(m.text) + (m.edited ? ' <i class="small">(изменено)</i>' : '')));
+      linkify(m.text) + (m.edited ? ' <i class="small">' + t('edited') + '</i>' : '')));
   }
 
   const dots = el('button', 'dots', '⋯');
@@ -1284,23 +1584,24 @@ function renderMessageRow(m) {
 
 function snippetOf(m) {
   if (m.text) return m.text;
-  if (m.sticker) return 'Стикер';
-  if (m.pollQuestion) return '📊 ' + m.pollQuestion;
-  if (m.voice) return 'Голосовое сообщение';
-  if (m.video) return 'Видео';
-  if (m.audio) return 'Аудио: ' + (m.audioName || 'файл');
-  if (m.images.length > 1) return 'Фото (' + m.images.length + ')';
-  if (m.images.length) return 'Фото';
-  return 'Сообщение';
+  if (m.circle) return t('circle');
+  if (m.sticker) return t('sticker');
+  if (m.pollQuestion) return t('pollPrefix', { a: m.pollQuestion });
+  if (m.voice) return t('voiceMsg');
+  if (m.video) return t('video');
+  if (m.audio) return t('audioPrefix', { a: m.audioName || t('fileWord') });
+  if (m.images.length > 1) return t('photosN', { a: m.images.length });
+  if (m.images.length) return t('photo');
+  return t('message');
 }
 
 function messageMenu(m) {
-  const items = [{ t: 'Ответить', cb: () => setReply(m) }];
+  const items = [{ t: t('reply'), cb: () => setReply(m) }];
   if (m.mine) {
-    items.push({ t: 'Изменить', cb: () => startEdit(m) });
-    items.push({ t: 'Удалить', cb: () => deleteMessage(m) });
+    items.push({ t: t('edit'), cb: () => startEdit(m) });
+    items.push({ t: t('del'), cb: () => deleteMessage(m) });
   }
-  modal('Сообщение', null, items);
+  modal(t('message'), null, items);
 }
 
 function setReply(m) {
@@ -1308,7 +1609,7 @@ function setReply(m) {
   replyTarget = {
     id: m.id,
     text: snippetOf(m),
-    name: m.mine ? 'Вы' : (m.senderName || 'Собеседник')
+    name: m.mine ? t('you') : (m.senderName || t('companion'))
   };
   $('replyBar').style.display = 'flex';
   $('replyText').textContent = '↩ ' + replyTarget.name + ': ' + replyTarget.text;
@@ -1319,7 +1620,7 @@ function startEdit(m) {
   messageBarMode = 'edit';
   replyTarget = { id: m.id };
   $('replyBar').style.display = 'flex';
-  $('replyText').textContent = '✏ Изменение: ' + snippetOf(m);
+  $('replyText').textContent = '✏ ' + t('editingLabel') + snippetOf(m);
   $('etMessage').value = m.text;
   $('etMessage').focus();
 }
@@ -1331,20 +1632,20 @@ function cancelBar() {
 }
 
 async function deleteMessage(m) {
-  if (!confirm('Удалить сообщение? Оно будет удалено для всех участников.')) return;
+  if (!confirm(t('delConfirm'))) return;
   try {
     await fsDelete('chats/' + currentChat.id + '/messages/' + m.id);
     fsDelete('pollVotes/' + currentChat.id + '__' + m.id).catch(() => {});
     fsDelete('reactions/' + currentChat.id + '__' + m.id).catch(() => {});
     deleteMediaRef(m.audio);
     deleteMediaRef(m.video);
+    deleteMediaRef(m.circle);
     messages = messages.filter(x => x.id !== m.id);
     renderMessages(false);
   } catch (e) {
-    toast('Ошибка: ' + e.message);
+    toast(t('errPrefix') + e.message);
   }
 }
-
 // ============================================================
 // ВЛОЖЕНИЯ И ОТПРАВКА
 // ============================================================
@@ -1354,6 +1655,7 @@ function newPending() {
     voice: null,
     audio: null, audioName: '',
     video: null, videoName: '', videoThumb: '',
+    circle: null, circleThumb: '',
     poll: null,
     sticker: ''
   };
@@ -1362,11 +1664,12 @@ function newPending() {
 function attachSummary() {
   if (!pending) return '';
   const parts = [];
-  if (pending.images.length) parts.push('Фото: ' + pending.images.length);
-  if (pending.voice) parts.push('Голос приложен');
-  if (pending.audio) parts.push('Аудио: ' + (pending.audioName || 'файл'));
-  if (pending.video) parts.push('Видео приложено');
-  if (pending.poll) parts.push('Опрос: ' + pending.poll.q);
+  if (pending.images.length) parts.push(t('photosSummary', { a: pending.images.length }));
+  if (pending.voice) parts.push(t('voiceAttached'));
+  if (pending.audio) parts.push(t('audioSummary', { a: pending.audioName || t('fileWord') }));
+  if (pending.video) parts.push(t('videoAttached'));
+  if (pending.circle) parts.push(t('circleAttached'));
+  if (pending.poll) parts.push(t('pollSummary', { a: pending.poll.q }));
   return parts.join('. ');
 }
 
@@ -1386,19 +1689,24 @@ function updateAttachHint() {
 }
 
 function attachMenu(ctx) {
-  if (recorder) { stopRecording(true); return; }
+  if (recorder) {
+    if (recorder.kind === 'circle') stopCircleRecording(true);
+    else stopRecording(true);
+    return;
+  }
   attachContext = ctx;
   if (!pending) pending = newPending();
-  const items = ['Фото (до 6)', 'Аудио (до 5 МБ)', 'Видео (до 5 МБ)', 'Голосовое сообщение', 'Опрос'];
-  if (ctx === 'chat') items.push('Стикеры');
-  modal('Прикрепить', null, items.map(label => ({
+  const items = [t('photosLimit'), t('audioLimit'), t('videoLimit'), t('voiceMsg'), t('poll')];
+  if (ctx === 'chat') items.push(t('circle'), t('stickers'));
+  modal(t('attachTitle'), null, items.map(label => ({
     t: label,
     cb: () => {
-      if (label.startsWith('Фото')) pickMedia('img');
-      else if (label.startsWith('Аудио')) pickMedia('audio');
-      else if (label.startsWith('Видео')) pickMedia('video');
-      else if (label.startsWith('Голосовое')) startRecording();
-      else if (label === 'Опрос') { pollDialog(); return false; }
+      if (label === t('photosLimit')) pickMedia('img');
+      else if (label === t('audioLimit')) pickMedia('audio');
+      else if (label === t('videoLimit')) pickMedia('video');
+      else if (label === t('voiceMsg')) startRecording();
+      else if (label === t('circle')) startCircleRecording();
+      else if (label === t('poll')) { pollDialog(); return false; }
       else toggleStickerPanel();
     }
   })));
@@ -1408,7 +1716,7 @@ function pickMedia(kind) {
   const input = kind === 'img' ? $('mediaPick') : kind === 'audio' ? $('audioPick') : $('videoPick');
   input.onchange = async () => {
     if (!input.files.length) return;
-    toast('Обработка…');
+    toast(t('processing'));
     for (const file of input.files) {
       if (kind === 'img') {
         if (pending.images.length >= MAX_PHOTOS) break;
@@ -1418,7 +1726,7 @@ function pickMedia(kind) {
         pending.images.push(full);
       } else {
         const raw = await fileToB64(file);
-        if (raw.length > MAX_AUDIO_BYTES * 4 / 3) { toast('Файл больше 5 МБ'); continue; }
+        if (raw.length > MAX_AUDIO_BYTES * 4 / 3) { toast(t('fileTooBig', { a: 5 })); continue; }
         const ref = raw.length > CHUNK_THRESHOLD ? 'chunk:' + await uploadFile(raw) : raw;
         if (kind === 'audio') {
           pending.audio = ref;
@@ -1439,16 +1747,16 @@ function pickMedia(kind) {
 function pollDialog() {
   const box = el('div');
   box.innerHTML =
-    '<div class="frow"><input id="pq" placeholder="Вопрос"></div>' +
-    '<div class="frow"><textarea id="po" rows="4" placeholder="Варианты, каждый с новой строки (от 2 до 6)"></textarea></div>';
-  modal('Опрос', box, [
+    '<div class="frow"><input id="pq" placeholder="' + esc(t('pollQuestionPh')) + '"></div>' +
+    '<div class="frow"><textarea id="po" rows="4" placeholder="' + esc(t('pollOptionsPh')) + '"></textarea></div>';
+  modal(t('poll'), box, [
     {
-      t: 'Прикрепить', pri: true,
+      t: t('attachAction'), pri: true,
       cb: () => {
         const q = $('pq').value.trim();
         const opts = $('po').value.split('\n').map(s => s.trim()).filter(Boolean).slice(0, 6);
         if (!q || opts.length < 2) {
-          toast('Нужен вопрос и хотя бы 2 варианта');
+          toast(t('needQandOpts'));
           return false;
         }
         if (!pending) pending = newPending();
@@ -1456,7 +1764,7 @@ function pollDialog() {
         updateAttachHint();
       }
     },
-    { t: 'Отмена' }
+    { t: t('cancel') }
   ]);
 }
 
@@ -1464,17 +1772,18 @@ async function startRecording() {
   try {
     const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     recorder = new MediaRecorder(stream);
+    recorder.kind = 'voice';
     recorderChunks = [];
     recorder.ondataavailable = e => { if (e.data.size) recorderChunks.push(e.data); };
     recorder.start();
-    toast('Идёт запись… ещё раз 📎 — отправить');
+    toast(t('recordingHint'));
   } catch (e) {
-    toast('Микрофон недоступен: ' + e.message);
+    toast(t('micFail', { a: e.message }));
   }
 }
 
 async function stopRecording(send) {
-  if (!recorder) return;
+  if (!recorder || recorder.kind === 'circle') return;
   const stopped = new Promise(resolve => { recorder.onstop = resolve; });
   recorder.stop();
   recorder.stream.getTracks().forEach(track => track.stop());
@@ -1488,9 +1797,48 @@ async function stopRecording(send) {
   updateAttachHint();
 }
 
+// Кружок: видео с фронтальной камеры + звук, до CIRCLE_MAX_MS,
+// потом запись останавливается и кружок уходит сам
+async function startCircleRecording() {
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: 'user', width: 480, height: 480 },
+      audio: true
+    });
+    recorder = new MediaRecorder(stream);
+    recorder.kind = 'circle';
+    recorderChunks = [];
+    recorder.ondataavailable = e => { if (e.data.size) recorderChunks.push(e.data); };
+    recorder.start();
+    toast(t('circleHint'));
+    recorder._timer = setTimeout(() => stopCircleRecording(true), CIRCLE_MAX_MS);
+  } catch (e) {
+    toast(t('micFail', { a: e.message }));
+  }
+}
+
+async function stopCircleRecording(send) {
+  if (!recorder || recorder.kind !== 'circle') return;
+  clearTimeout(recorder._timer);
+  const stopped = new Promise(resolve => { recorder.onstop = resolve; });
+  recorder.stop();
+  recorder.stream.getTracks().forEach(track => track.stop());
+  await stopped;
+  const blob = new Blob(recorderChunks, { type: recorder.mimeType || 'video/webm' });
+  recorder = null;
+  if (!send) return;
+  const b64 = await fileToB64(blob);
+  if (!pending) pending = newPending();
+  pending.circle = b64.length > CHUNK_THRESHOLD ? 'chunk:' + await uploadFile(b64) : b64;
+  pending.circleThumb = await getVideoThumbnail(blob);
+  updateAttachHint();
+}
+
+// Отправка сообщения. Для группы рассылаем обновление списков чатов всем участникам,
+// в превью добавляем имя отправителя, в само сообщение — senderName.
 async function postChatMessage(data) {
   const now = Date.now();
-  const fields = { text: data.text || '', senderId: me.uid, createdAt: now };
+  const fields = { text: data.text || '', senderId: me.uid, senderName: me.name, createdAt: now };
 
   if (data.images && data.images.length) {
     fields.images = data.images;
@@ -1504,6 +1852,10 @@ async function postChatMessage(data) {
     fields.videoName = data.videoName || '';
     if (data.videoThumb) fields.videoThumb = data.videoThumb;
   }
+  if (data.circle) {
+    fields.circle = data.circle;
+    if (data.circleThumb) fields.circleThumb = data.circleThumb;
+  }
   if (data.sticker) fields.sticker = data.sticker;
   if (data.poll) { fields.pollQuestion = data.poll.q; fields.pollOptions = data.poll.opts; }
   if (data.reply && data.reply.id) {
@@ -1513,31 +1865,41 @@ async function postChatMessage(data) {
   }
 
   let preview = fields.text;
-  if (!preview && data.sticker) preview = 'Стикер';
-  else if (!preview && data.poll) preview = '📊 ' + data.poll.q;
-  else if (!preview && data.voice) preview = 'Голосовое сообщение';
-  else if (!preview && data.video) preview = 'Видео';
-  else if (!preview && data.audio) preview = 'Аудио: ' + (data.audioName || 'файл');
-  else if (!preview && data.images.length > 1) preview = 'Фото (' + data.images.length + ')';
-  else if (!preview && data.images.length === 1) preview = 'Фото';
+  if (!preview && data.sticker) preview = t('sticker');
+  else if (!preview && data.poll) preview = t('pollPrefix', { a: data.poll.q });
+  else if (!preview && data.circle) preview = t('circle');
+  else if (!preview && data.voice) preview = t('voiceMsg');
+  else if (!preview && data.video) preview = t('video');
+  else if (!preview && data.audio) preview = t('audioPrefix', { a: data.audioName || t('fileWord') });
+  else if (!preview && data.images.length > 1) preview = t('photosN', { a: data.images.length });
+  else if (!preview && data.images.length === 1) preview = t('photo');
 
-  const other = currentChat.otherUid;
-  const otherUser = other ? await getUser(other) : null;
+  const isGroup = !!currentChat.isGroup;
+  const members = currentChat.members ||
+    (currentChat.otherUid ? [me.uid, currentChat.otherUid] : [me.uid]);
 
   const messageId = await fsPost('chats/' + currentChat.id + '/messages', fields);
   const jobs = [
     fsSet('chats/' + currentChat.id, { lastMessage: { text: preview, senderId: me.uid }, updatedAt: now }),
     fsSet('userChats/' + me.uid + '/chats/' + currentChat.id, {
-      otherUid: other || '', otherName: otherUser ? otherUser.name : '',
-      otherAvatar: otherUser ? otherUser.avatar : '', lastText: preview, updatedAt: now
+      otherUid: isGroup ? '' : (currentChat.otherUid || ''),
+      isGroup: isGroup,
+      title: isGroup ? (currentChat.title || '') : me.name,
+      avatar: isGroup ? ($('chatAv').src || '') : me.avatar,
+      lastText: preview, updatedAt: now
     })
   ];
-  if (other) {
+  for (const uid of members) {
+    if (uid === me.uid) continue;
     let unread = 0;
-    try { unread = toNumber((await fsGet('userChats/' + other + '/chats/' + currentChat.id)).unread); } catch (e) {}
-    jobs.push(fsSet('userChats/' + other + '/chats/' + currentChat.id, {
-      otherUid: me.uid, otherName: me.name, otherAvatar: me.avatar,
-      lastText: preview, updatedAt: now, unread: unread + 1
+    try { unread = toNumber((await fsGet('userChats/' + uid + '/chats/' + currentChat.id)).unread); } catch (e) {}
+    jobs.push(fsSet('userChats/' + uid + '/chats/' + currentChat.id, {
+      otherUid: isGroup ? '' : me.uid,
+      isGroup: isGroup,
+      title: isGroup ? (currentChat.title || '') : me.name,
+      avatar: isGroup ? '' : me.avatar,
+      lastText: (isGroup && fields.senderName ? fields.senderName + ': ' : '') + preview,
+      updatedAt: now, unread: unread + 1
     }));
   }
   await Promise.all(jobs);
@@ -1564,7 +1926,7 @@ async function doSend() {
       if (m) { m.text = text; m.edited = true; }
       renderMessages(false);
     } catch (e) {
-      toast('Ошибка правки: ' + e.message);
+      toast(t('editFailPrefix') + e.message);
     }
     return;
   }
@@ -1580,6 +1942,8 @@ async function doSend() {
     video: pending ? pending.video : null,
     videoName: pending ? pending.videoName : '',
     videoThumb: pending ? pending.videoThumb : '',
+    circle: pending ? pending.circle : null,
+    circleThumb: pending ? pending.circleThumb : '',
     sticker: pending ? pending.sticker : '',
     poll: pending ? pending.poll : null,
     reply: messageBarMode === 'reply' ? replyTarget : null
@@ -1591,7 +1955,7 @@ async function doSend() {
   try {
     await postChatMessage(data);
   } catch (e) {
-    toast('Ошибка отправки: ' + e.message);
+    toast(t('sendFailPrefix') + e.message);
   }
 }
 
@@ -1603,10 +1967,13 @@ async function voteInChat(m, idx) {
     m.myPollVote = (f.votes || {})[me.uid] !== undefined ? Number(f.votes[me.uid]) : -1;
     renderMessages(false);
   } catch (e) {
-    toast('Ошибка голосования: ' + e.message);
+    toast(t('voteFailPrefix') + e.message);
   }
 }
 
+// ============================================================
+// ВОСПРОИЗВЕДЕНИЕ: АУДИО И ВИДЕО
+// ============================================================
 function playButton(id, ref, label, name) {
   const b = el('button', 'btn gray', esc(playingId === id ? '■ ' + label : label));
   b.style.cssText = 'margin:4px 0;max-width:100%';
@@ -1621,17 +1988,6 @@ function stopBuffer() {
   if (bufferSource) { try { bufferSource.stop(); } catch (e) {} bufferSource = null; }
 }
 
-function b64Clean2(s) { return (s || '').replace(/[^A-Za-z0-9+/=]/g, ''); }
-function b64ToU8(s) {
-  const bin = atob(b64Clean2(s));
-  const u8 = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
-  return u8;
-}
-function blobUrlOf(b64, mime) {
-  return URL.createObjectURL(new Blob([b64ToU8(b64)], { type: mime || 'application/octet-stream' }));
-}
-
 function b64Clean(s) { return (s || '').replace(/[^A-Za-z0-9+/=]/g, ''); }
 function b64ToU8(s) {
   const bin = atob(b64Clean(s));
@@ -1640,6 +1996,8 @@ function b64ToU8(s) {
   return u8;
 }
 
+// Пробуем несколько mime по порядку, в самом конце — WebAudio.
+// Если и это не сработало — диалог с hex-головой и кнопкой «Скачать».
 async function togglePlay(id, ref, btn, label, name) {
   if (playingId === id) {
     audioPlayer.pause();
@@ -1682,7 +2040,7 @@ async function togglePlay(id, ref, btn, label, name) {
     offerDownload(b64, name, sniffed.mime || ext || 'audio/mpeg');
   } catch (e) {
     console.error('togglePlay error:', e);
-    toast('Ошибка воспроизведения: ' + e.message);
+    toast(t('playErrPrefix') + e.message);
   }
 }
 
@@ -1694,7 +2052,7 @@ async function playVideo(ref, name) {
   video.autoplay = true;
   overlay.appendChild(video);
   overlay.style.display = 'flex';
-  toast('Загрузка видео…');
+  toast(t('loadingVideo'));
   try {
     const b64 = await resolveMedia(ref);
     const sniffed = sniffMediaMime(b64);
@@ -1711,7 +2069,7 @@ async function playVideo(ref, name) {
     offerDownload(b64, name, candidates[0] || 'video/mp4');
   } catch (e) {
     console.error('playVideo error:', e);
-    toast('Ошибка видео: ' + e.message);
+    toast(t('videoErrPrefix') + e.message);
   }
 }
 
@@ -1725,7 +2083,7 @@ async function viewImage(ref) {
     const b64 = await resolveMedia(ref);
     image.src = base64ToDataUrl(b64);
   } catch (e) {
-    toast('Не удалось открыть изображение');
+    toast(t('imgOpenFail'));
   }
 }
 
@@ -1737,6 +2095,7 @@ function hideOverlay() {
 // ============================================================
 // РЕАКЦИИ И ОПРОСЫ
 // ============================================================
+// Область поста: канал — по его id, стена — по id автора
 function scopeOf(p) {
   if (p.isChannel && p.channelId) return p.channelId;
   return p.authorId || '';
@@ -1806,6 +2165,7 @@ async function loadAllVotes(scope) {
   return { all: all, mine: mine };
 }
 
+// Подтягиваем реакции и голоса ко всем постам пачкой, по одной области за раз
 async function enrichPosts(posts) {
   const scopes = {};
   posts.forEach(p => { const s = scopeOf(p); if (s) scopes[s] = true; });
@@ -1868,15 +2228,16 @@ async function loadFeed() {
     await enrichPosts(posts);
     const box = $('feed');
     clearNode(box);
-    if (!posts.length) box.appendChild(el('div', 'card dark', 'Постов пока нет.'));
+    if (!posts.length) box.appendChild(el('div', 'card dark', t('noPosts')));
     posts.forEach(p => box.appendChild(renderPostCard(p)));
     hydrateImages(box);
     rerender = loadFeed;
   } catch (e) {
-    toast('Ошибка ленты: ' + e.message);
+    toast(t('feedErrPrefix') + e.message);
   }
 }
 
+// Стена: индекс userPosts/{uid} -> { postId: true }, читаем посты пачкой
 async function loadWall(uid, boxId) {
   try {
     const index = await fsGet('userPosts/' + uid);
@@ -1893,12 +2254,12 @@ async function loadWall(uid, boxId) {
     await enrichPosts(posts);
     const box = $(boxId);
     clearNode(box);
-    if (!posts.length) box.appendChild(el('div', 'card dark', 'Записей нет.'));
+    if (!posts.length) box.appendChild(el('div', 'card dark', t('noWall')));
     posts.forEach(p => box.appendChild(renderPostCard(p)));
     hydrateImages(box);
     rerender = () => loadWall(uid, boxId);
   } catch (e) {
-    toast('Ошибка стены: ' + e.message);
+    toast(t('wallErrPrefix') + e.message);
   }
 }
 
@@ -1913,7 +2274,7 @@ function renderPostCard(p) {
   }
   av.onclick = () => { p.isChannel ? openChannel(p.channelId) : openUserProfile(p.authorId); };
   head.appendChild(av);
-  const name = el('div', 'grow pname', esc(p.authorName || 'Автор'));
+  const name = el('div', 'grow pname', esc(p.authorName || t('author')));
   name.onclick = av.onclick;
   head.appendChild(name);
 
@@ -1922,9 +2283,9 @@ function renderPostCard(p) {
     (p.isChannel && currentChannel && p.channelId === currentChannel.id && currentChannel.adminId === me.uid);
   if (canDelete) {
     const dots = el('button', 'dots', '⋯');
-    dots.onclick = () => modal('Пост', null, [
-      { t: 'Удалить', cb: () => deletePost(p) },
-      { t: 'Отмена' }
+    dots.onclick = () => modal(t('post'), null, [
+      { t: t('del'), cb: () => deletePost(p) },
+      { t: t('cancel') }
     ]);
     head.appendChild(dots);
   }
@@ -1939,18 +2300,18 @@ function renderPostCard(p) {
       vt.onclick = () => playVideo(p.video, p.videoName);
       card.appendChild(vt);
     }
-    const link = el('div', 'blue', '▶ ' + esc(p.videoName || 'Видео'));
+    const link = el('div', 'blue', '▶ ' + esc(p.videoName || t('video')));
     link.style.cursor = 'pointer';
     link.onclick = () => playVideo(p.video, p.videoName);
     card.appendChild(link);
   }
 
-  if (p.voice) card.appendChild(playButton(p.id, p.voice, '▶ Голосовое', 'voice.aac'));
-  if (p.audio) card.appendChild(playButton(p.id, p.audio, '▶ ' + (p.audioName || 'Аудио'), p.audioName));
+  if (p.voice) card.appendChild(playButton(p.id, p.voice, '▶ ' + t('voice'), 'voice.aac'));
+  if (p.audio) card.appendChild(playButton(p.id, p.audio, '▶ ' + (p.audioName || t('audio')), p.audioName));
 
   if (p.pollQuestion) {
     const pollBox = el('div');
-    pollBox.appendChild(el('div', '', '📊 ' + esc(p.pollQuestion)));
+    pollBox.appendChild(el('div', '', t('pollPrefix', { a: p.pollQuestion })));
     p.pollOptions.forEach((option, idx) => {
       const btn = el('button', 'poll-opt' + (p.myPollVote === idx ? ' mine' : ''));
       btn.textContent = option + ' · ' + ((p.pollCounts || {})[idx] || 0) + (p.myPollVote === idx ? ' ✓' : '');
@@ -1958,7 +2319,7 @@ function renderPostCard(p) {
         try {
           await votePoll(scopeOf(p), p.id, idx);
           if (rerender) rerender();
-        } catch (e) { toast('Ошибка: ' + e.message); }
+        } catch (e) { toast(t('errPrefix') + e.message); }
       };
       pollBox.appendChild(btn);
     });
@@ -1991,7 +2352,7 @@ function renderPostCard(p) {
       try {
         await toggleReaction(scopeOf(p), p.id, emoji);
         if (rerender) rerender();
-      } catch (e) { toast('Ошибка: ' + e.message); }
+      } catch (e) { toast(t('errPrefix') + e.message); }
     };
     reactRow.appendChild(b);
   });
@@ -2000,7 +2361,7 @@ function renderPostCard(p) {
 }
 
 async function deletePost(p) {
-  if (!confirm('Удалить пост безвозвратно?')) return;
+  if (!confirm(t('delPostConfirm'))) return;
   try {
     if (p.isChannel) {
       await fsDelete('channelPosts/' + p.channelId + '/posts/' + p.id);
@@ -2012,9 +2373,9 @@ async function deletePost(p) {
     deleteMediaRef(p.video);
     deleteMediaRef(p.audio);
     if (rerender) rerender();
-    toast('Удалено');
+    toast(t('deleted'));
   } catch (e) {
-    toast('Ошибка: ' + e.message);
+    toast(t('errPrefix') + e.message);
   }
 }
 
@@ -2054,8 +2415,95 @@ async function publishWallPost() {
     await fsSet('userPosts/' + me.uid, index);
     loadWall(me.uid, 'myWall');
   } catch (e) {
-    toast('Ошибка: ' + e.message);
+    toast(t('errPrefix') + e.message);
   }
+}
+// ============================================================
+// ГРУППЫ
+// ============================================================
+function createGroupDialog() {
+  const box = el('div');
+  box.innerHTML =
+    '<div class="frow"><input id="grT" placeholder="' + esc(t('groupNamePh')) + '"></div>' +
+    '<div class="frow"><textarea id="grU" rows="3" placeholder="' + esc(t('groupMembersPh')) + '"></textarea></div>';
+  modal(t('createGroup'), box, [
+    {
+      t: t('create'), pri: true,
+      cb: async () => {
+        const title = $('grT').value.trim();
+        const names = $('grU').value.split(/[,\s]+/)
+          .map(s => s.trim().toLowerCase().replace(/^@/, '')).filter(Boolean);
+        if (!title) { toast(t('enterName')); return false; }
+        if (!names.length) { toast(t('needMembers')); return false; }
+        try {
+          const uids = [];
+          for (const n of names) {
+            if (n === me.username) continue;
+            const doc = await fsGet('usernames/' + n);
+            if (!doc.uid) throw new Error(t('userNotFound', { a: n }));
+            if (uids.indexOf(doc.uid) < 0) uids.push(doc.uid);
+          }
+          const chatId = 'gr_' + Date.now();
+          const now = Date.now();
+          const members = { [me.uid]: true };
+          uids.forEach(uid => { members[uid] = true; });
+          await fsSet('chats/' + chatId, {
+            type: 'group', title: title, adminId: me.uid,
+            members: members, createdAt: now, updatedAt: now
+          });
+          for (const uid of Object.keys(members)) {
+            await fsSet('userChats/' + uid + '/chats/' + chatId, {
+              isGroup: true, title: title, lastText: '', updatedAt: now
+            });
+          }
+          show('messages');
+          openChat(chatId);
+        } catch (e) {
+          toast(t('errPrefix') + e.message);
+          return false;
+        }
+      }
+    },
+    { t: t('cancel') }
+  ]);
+}
+
+async function groupInfoDialog() {
+  const box = el('div');
+  box.appendChild(el('div', 'small', t('membersLabel')));
+  const members = currentChat.members || [];
+  for (const uid of members) {
+    const u = await getUser(uid);
+    const row = el('div', 'ch-item');
+    const av = document.createElement('img');
+    av.className = 'av';
+    if (u.avatar) av.src = base64ToDataUrl(u.avatar);
+    row.appendChild(av);
+    row.appendChild(el('div', 'grow',
+      '<div class="blue">' + esc(u.name) + '</div>' +
+      '<div class="dark small">@' + esc(u.username) + '</div>'));
+    row.onclick = () => openUserProfile(uid);
+    box.appendChild(row);
+  }
+  const items = [];
+  if (members.indexOf(me.uid) >= 0) {
+    items.push({
+      t: t('leaveGroup'),
+      cb: async () => {
+        try {
+          const f = await fsGet('chats/' + currentChat.id);
+          const rest = Object.assign({}, f.members || {});
+          delete rest[me.uid];
+          await fsSet('chats/' + currentChat.id, { members: rest });
+          await fsDelete('userChats/' + me.uid + '/chats/' + currentChat.id);
+          closeChat();
+          toast(t('leftGroup'));
+        } catch (e) { toast(t('errPrefix') + e.message); }
+      }
+    });
+  }
+  items.push({ t: t('close') });
+  modal(currentChat.title || t('group'), box, items);
 }
 
 // ============================================================
@@ -2066,14 +2514,14 @@ async function renderChannelList() {
   const box = $('channelArea');
   clearNode(box);
   const top = el('div', 'card');
-  const createBtn = el('button', 'btn', '＋ Создать канал');
+  const createBtn = el('button', 'btn', t('createChannel'));
   createBtn.onclick = channelCreateDialog;
   top.appendChild(createBtn);
   box.appendChild(top);
   try {
     const docs = await fsList('channels');
-    docs.sort((a, b) => toNumber(a.fields.createdAt) - toNumber(b.createdAt));
-    if (!docs.length) box.appendChild(el('div', 'card dark', 'Каналов пока нет.'));
+    docs.sort((a, b) => toNumber(a.fields.createdAt) - toNumber(b.fields.createdAt));
+    if (!docs.length) box.appendChild(el('div', 'card dark', t('noChannels')));
     docs.forEach(doc => {
       const c = doc.fields;
       const row = el('div', 'ch-item');
@@ -2083,16 +2531,16 @@ async function renderChannelList() {
       row.appendChild(av);
       const subs = Object.keys(c.subscribers || {}).length;
       row.appendChild(el('div', 'grow',
-        '<div class="blue" style="font-weight:600">' + esc(c.name || 'Канал') +
+        '<div class="blue" style="font-weight:600">' + esc(c.name || t('channel')) +
         (c.handle ? ' · @' + esc(c.handle) : '') + '</div>' +
-        '<div class="dark small">' + esc(c.about || '') + ' · подписчиков: ' + subs +
-        (c.adminId === me.uid ? ' · ваш канал' : '') + '</div>'
+        '<div class="dark small">' + esc(c.about || '') + ' · ' + t('subscribers', { a: subs }) +
+        (c.adminId === me.uid ? ' · ' + t('yourChannel') : '') + '</div>'
       ));
       row.onclick = () => openChannel(doc.id);
       box.appendChild(row);
     });
   } catch (e) {
-    toast('Ошибка: ' + e.message);
+    toast(t('errPrefix') + e.message);
   }
 }
 
@@ -2103,7 +2551,7 @@ async function openChannel(channelId) {
   clearNode(box);
 
   const head = el('div', 'card');
-  const back = el('button', 'btn gray', '← Назад');
+  const back = el('button', 'btn gray', t('backBtn'));
   back.onclick = renderChannelList;
   head.appendChild(back);
 
@@ -2113,17 +2561,17 @@ async function openChannel(channelId) {
   if (c.avatar) av.src = base64ToDataUrl(c.avatar);
   row.appendChild(av);
   const info = el('div', 'grow',
-    '<div style="font-weight:600">' + esc(c.name || 'Канал') +
+    '<div style="font-weight:600">' + esc(c.name || t('channel')) +
     (c.handle ? ' · @' + esc(c.handle) : '') + '</div>' +
-    '<div class="dark small">' + esc(c.about || '') + ' · подписчиков: ' +
-    Object.keys(c.subscribers).length + '</div>'
+    '<div class="dark small">' + esc(c.about || '') + ' · ' +
+    t('subscribers', { a: Object.keys(c.subscribers).length }) + '</div>'
   );
   row.appendChild(info);
 
   if (c.adminId) {
     getUser(c.adminId).then(u => {
       if (!u.username) return;
-      const line = el('div', 'small', 'Автор: ');
+      const line = el('div', 'small', t('authorPrefix'));
       const link = el('span', 'pname', '@' + esc(u.username));
       link.onclick = () => openUserProfile(c.adminId);
       line.appendChild(link);
@@ -2139,7 +2587,7 @@ async function openChannel(channelId) {
   head.appendChild(row);
 
   if (c.adminId !== me.uid) {
-    const subBtn = el('button', 'btn grow', c.subscribers[me.uid] ? '✓ Вы подписаны' : 'Подписаться');
+    const subBtn = el('button', 'btn grow', c.subscribers[me.uid] ? t('subscribed') : t('subscribe'));
     subBtn.style.marginTop = '8px';
     subBtn.onclick = async () => {
       try {
@@ -2148,11 +2596,11 @@ async function openChannel(channelId) {
         await fsSet('channels/' + channelId, { subscribers: subs });
         channelCache[channelId] = null;
         openChannel(channelId);
-      } catch (e) { toast('Ошибка: ' + e.message); }
+      } catch (e) { toast(t('errPrefix') + e.message); }
     };
     head.appendChild(subBtn);
   } else {
-    const pubBtn = el('button', 'btn', '✏ Опубликовать');
+    const pubBtn = el('button', 'btn', '✏ ' + t('publish'));
     pubBtn.style.marginTop = '8px';
     pubBtn.onclick = channelPostDialog;
     head.appendChild(pubBtn);
@@ -2167,6 +2615,7 @@ async function openChannel(channelId) {
       col: 'posts', order: 'createdAt', dir: 'DESCENDING', limit: 30
     });
     if (!docs.length) {
+      // запасной путь: посты лежат в карте внутри родительского документа
       const parent = await fsGet('channelPosts/' + channelId).catch(() => ({}));
       if (parent.posts && typeof parent.posts === 'object') {
         docs = Object.keys(parent.posts).map(k => ({ id: k, fields: parent.posts[k] || {} }));
@@ -2175,35 +2624,35 @@ async function openChannel(channelId) {
     const posts = docs.map(d => parsePost(d.id, d.fields));
     posts.forEach(p => { p.authorName = c.name || p.authorName; p.channelAvatar = c.avatar; });
     await enrichPosts(posts);
-    if (!posts.length) list.appendChild(el('div', 'card dark', 'Постов в канале пока нет.'));
+    if (!posts.length) list.appendChild(el('div', 'card dark', t('noChannelPosts')));
     posts.forEach(p => list.appendChild(renderPostCard(p)));
     hydrateImages(list);
     rerender = () => openChannel(channelId);
   } catch (e) {
-    list.appendChild(el('div', 'card dark', 'Ошибка: ' + esc(e.message)));
+    list.appendChild(el('div', 'card dark', t('errPrefix') + esc(e.message)));
   }
 }
 
 function channelCreateDialog() {
   const box = el('div');
   box.innerHTML =
-    '<div class="frow"><input id="cnN" placeholder="Название канала"></div>' +
-    '<div class="frow"><input id="cnH" placeholder="Ник канала, например news (необязательно)"></div>' +
-    '<div class="frow"><input id="cnA" placeholder="Описание (необязательно)"></div>';
-  modal('Создать канал', box, [
+    '<div class="frow"><input id="cnN" placeholder="' + esc(t('channelNamePh')) + '"></div>' +
+    '<div class="frow"><input id="cnH" placeholder="' + esc(t('channelHandlePh')) + '"></div>' +
+    '<div class="frow"><input id="cnA" placeholder="' + esc(t('aboutPh')) + '"></div>';
+  modal(t('createChannel'), box, [
     {
-      t: 'Создать', pri: true,
+      t: t('create'), pri: true,
       cb: async () => {
         const name = $('cnN').value.trim();
         const handle = $('cnH').value.trim().toLowerCase().replace(/^@/, '');
         const about = $('cnA').value.trim();
-        if (!name) { toast('Введите название'); return false; }
+        if (!name) { toast(t('enterName')); return false; }
         try {
           if (handle) {
-            if (!/^[a-z][a-z0-9_]{2,31}$/.test(handle)) throw new Error('Ник: латиница/цифры/_, 3–32 символа');
+            if (!/^[a-z][a-z0-9_]{2,31}$/.test(handle)) throw new Error(t('handleRule'));
             if (Object.keys(await fsGet('usernames/' + handle)).length ||
                 Object.keys(await fsGet('channelHandles/' + handle)).length) {
-              throw new Error('Ник @' + handle + ' уже занят');
+              throw new Error(t('handleTaken', { a: handle }));
             }
           }
           const id = await fsPost('channels', {
@@ -2219,12 +2668,12 @@ function channelCreateDialog() {
           }
           renderChannelList();
         } catch (e) {
-          toast('Ошибка: ' + e.message);
+          toast(t('errPrefix') + e.message);
           return false;
         }
       }
     },
-    { t: 'Отмена' }
+    { t: t('cancel') }
   ]);
 }
 
@@ -2233,22 +2682,22 @@ function channelSettingsDialog() {
   const box = el('div');
   box.innerHTML =
     '<img class="pimg" id="csAv" style="width:120px;height:120px;object-fit:cover">' +
-    '<button class="btn gray" style="margin:8px 0" onclick="pickChannelAvatar()">Фото канала</button>' +
-    '<div class="frow"><input id="csN" value="' + esc(c.name) + '" placeholder="Название"></div>' +
-    '<div class="frow"><input id="csH" value="' + esc(c.handle || '') + '" placeholder="Ник канала (@…), пусто — убрать"></div>' +
-    '<div class="frow"><input id="csA" value="' + esc(c.about || '') + '" placeholder="Описание"></div>';
+    '<button class="btn gray" style="margin:8px 0" onclick="pickChannelAvatar()">' + esc(t('channelPhoto')) + '</button>' +
+    '<div class="frow"><input id="csN" value="' + esc(c.name) + '" placeholder="' + esc(t('channelNamePh')) + '"></div>' +
+    '<div class="frow"><input id="csH" value="' + esc(c.handle || '') + '" placeholder="' + esc(t('handleClearPh')) + '"></div>' +
+    '<div class="frow"><input id="csA" value="' + esc(c.about || '') + '" placeholder="' + esc(t('aboutPh')) + '"></div>';
   const av = box.querySelector('#csAv');
   if (c.avatar) av.dataset.ref = c.avatar;
-  modal('Настройки канала', box, [
+  modal(t('channelSettings'), box, [
     {
-      t: 'Сохранить', pri: true,
+      t: t('save'), pri: true,
       cb: async () => {
         try {
           const name = $('csN').value.trim();
           const handle = $('csH').value.trim().toLowerCase().replace(/^@/, '');
           const about = $('csA').value.trim();
           const doc = await fsGet('channels/' + c.id);
-          if (doc.adminId !== me.uid) throw new Error('Только владелец может менять канал');
+          if (doc.adminId !== me.uid) throw new Error(t('onlyOwner'));
           const upd = {};
           if (name) upd.name = name;
           if (about !== null) upd.about = about;
@@ -2257,25 +2706,25 @@ function channelSettingsDialog() {
           if (handle !== old) {
             if (old) await fsDelete('channelHandles/' + old);
             if (handle) {
-              if (!/^[a-z][a-z0-9_]{2,31}$/.test(handle)) throw new Error('Ник: латиница/цифры/_, 3–32 символа');
+              if (!/^[a-z][a-z0-9_]{2,31}$/.test(handle)) throw new Error(t('handleRule'));
               if (Object.keys(await fsGet('usernames/' + handle)).length ||
                   Object.keys(await fsGet('channelHandles/' + handle)).length) {
-                throw new Error('Ник @' + handle + ' уже занят');
+                throw new Error(t('handleTaken', { a: handle }));
               }
               await fsSet('channelHandles/' + handle, { channelId: c.id });
               await fsSet('channels/' + c.id, { handle: handle });
             }
           }
           channelCache[c.id] = null;
-          toast('Сохранено');
+          toast(t('saved'));
           renderChannelList();
         } catch (e) {
-          toast('Ошибка: ' + e.message);
+          toast(t('errPrefix') + e.message);
           return false;
         }
       }
     },
-    { t: 'Отмена' }
+    { t: t('cancel') }
   ]);
   hydrateImages(box);
 }
@@ -2287,7 +2736,7 @@ function pickChannelAvatar() {
     const b64 = await compressImage(input.files[0], 400, 82);
     await fsSet('channels/' + currentChannel.id, { avatar: b64 });
     channelCache[currentChannel.id] = null;
-    toast('Фото обновлено');
+    toast(t('avatarSaved'));
     renderChannelList();
     input.value = '';
   };
@@ -2299,18 +2748,18 @@ function channelPostDialog() {
   pending = newPending();
   const box = el('div');
   box.innerHTML =
-    '<textarea id="cText" rows="3" placeholder="Текст поста"></textarea>' +
+    '<textarea id="cText" rows="3" placeholder="' + esc(t('postTextPh')) + '"></textarea>' +
     '<div class="ahint" id="cHint" style="display:none"></div>' +
     '<div id="cPollBox" style="display:none;margin-top:8px">' +
-    '<div class="frow"><input id="cPollQ" placeholder="Вопрос опроса"></div>' +
-    '<div class="frow"><textarea id="cPollO" rows="3" placeholder="Варианты через запятую или с новой строки (от 2 до 6)"></textarea></div>' +
+    '<div class="frow"><input id="cPollQ" placeholder="' + esc(t('pollQPh')) + '"></div>' +
+    '<div class="frow"><textarea id="cPollO" rows="3" placeholder="' + esc(t('pollOptsPh2')) + '"></textarea></div>' +
     '</div>' +
     '<div class="row" style="margin-top:8px">' +
     '<button class="btn gray" onclick="attachMenu(\'channel\')">📎</button>' +
-    '<button class="btn gray" onclick="toggleChannelPoll()">📊 Опрос</button></div>';
-  modal('Публикация в канале', box, [
+    '<button class="btn gray" onclick="toggleChannelPoll()">📊 ' + esc(t('poll')) + '</button></div>';
+  modal(t('channelPublish'), box, [
     {
-      t: 'Опубликовать', pri: true,
+      t: t('publish'), pri: true,
       cb: async () => {
         const text = $('cText').value.trim();
         const pollQ = $('cPollQ') ? $('cPollQ').value.trim() : '';
@@ -2322,12 +2771,12 @@ function channelPostDialog() {
           pending.poll = { q: pollQ, opts: pollO };
         }
         if (!text && !pending.images.length && !pending.voice && !pending.audio && !pending.video && !pending.poll) {
-          toast('Пусто — нечего публиковать');
+          toast(t('emptyPost'));
           return false;
         }
         try {
           const doc = await fsGet('channels/' + currentChannel.id);
-          if (doc.adminId !== me.uid) throw new Error('Писать в канал может только владелец');
+          if (doc.adminId !== me.uid) throw new Error(t('onlyOwner'));
           const fields = {
             authorId: me.uid,
             authorName: doc.name || '',
@@ -2346,12 +2795,12 @@ function channelPostDialog() {
           pending = null;
           openChannel(currentChannel.id);
         } catch (e) {
-          toast('Ошибка: ' + e.message);
+          toast(t('errPrefix') + e.message);
           return false;
         }
       }
     },
-    { t: 'Отмена', cb: () => { pending = null; } }
+    { t: t('cancel'), cb: () => { pending = null; } }
   ]);
 }
 
@@ -2410,15 +2859,15 @@ async function loadStories() {
       box.appendChild(circle);
     }
   } catch (e) {
-    toast('Истории: ' + e.message);
+    toast(t('storyErrPrefix') + e.message);
   }
 }
 
 function storySourceDialog() {
-  modal('Новая история', null, [
-    { t: 'Фото', cb: () => pickStoryMedia('photo') },
-    { t: 'Видео (до 7 сек)', cb: () => pickStoryMedia('video') },
-    { t: 'Отмена' }
+  modal(t('newStory'), null, [
+    { t: t('photoStory'), cb: () => pickStoryMedia('photo') },
+    { t: t('videoStory'), cb: () => pickStoryMedia('video') },
+    { t: t('cancel') }
   ]);
 }
 
@@ -2436,19 +2885,19 @@ function pickStoryMedia(kind) {
         });
       } else {
         const raw = await fileToB64(file);
-        if (raw.length > 700 * 1024 * 4 / 3) { toast('Видео больше 700 КБ'); return; }
+        if (raw.length > 700 * 1024 * 4 / 3) { toast(t('videoTooBig')); return; }
         const duration = await getVideoDuration(file);
-        if (duration > 7.2) { toast('Видео дольше 7 секунд'); return; }
+        if (duration > 7.2) { toast(t('videoTooLong')); return; }
         const thumb = await getVideoThumbnail(file);
         const id = await fsPost('storyMedia', { media: raw, thumb: thumb });
         await fsSet('stories/' + id, {
           authorId: me.uid, authorName: me.name, type: 'video', createdAt: Date.now()
         });
       }
-      toast('История опубликована');
+      toast(t('storyPublished'));
       loadStories();
     } catch (e) {
-      toast('Ошибка: ' + e.message);
+      toast(t('errPrefix') + e.message);
     }
     input.value = '';
   };
@@ -2513,19 +2962,19 @@ async function renderMyProfile() {
   ));
   card.appendChild(head);
 
-  card.appendChild(el('div', 'small', 'Статус:'));
+  card.appendChild(el('div', 'small', t('status')));
   const statusRow = el('div', 'row');
   const statusInput = document.createElement('input');
   statusInput.value = me.status;
-  statusInput.placeholder = 'Статус';
+  statusInput.placeholder = t('statusPh');
   statusInput.oninput = () => { me.status = statusInput.value; };
   statusRow.appendChild(statusInput);
   const saveBtn = el('button', 'btn', 'OK');
   saveBtn.onclick = async () => {
     try {
       await fsSet('users/' + me.uid, { status: me.status });
-      toast('Статус обновлён');
-    } catch (e) { toast('Ошибка: ' + e.message); }
+      toast(t('statusSaved'));
+    } catch (e) { toast(t('errPrefix') + e.message); }
   };
   statusRow.appendChild(saveBtn);
   card.appendChild(statusRow);
@@ -2542,7 +2991,7 @@ function pickMyAvatar() {
     await fsSet('users/' + me.uid, { avatar: b64 });
     userCache[me.uid] = null;
     updateDrawerHeader();
-    toast('Аватар обновлён');
+    toast(t('avatarSaved'));
     renderMyProfile();
     input.value = '';
   };
@@ -2552,24 +3001,24 @@ function pickMyAvatar() {
 function editProfileDialog() {
   const box = el('div');
   box.innerHTML =
-    '<div class="frow"><input id="epN" value="' + esc(me.name) + '" placeholder="Имя"></div>' +
-    '<div class="frow"><input id="epU" value="' + esc(me.username) + '" placeholder="Юзернейм (латиница/цифры/_)"></div>';
-  modal('Редактировать профиль', box, [
+    '<div class="frow"><input id="epN" value="' + esc(me.name) + '" placeholder="' + esc(t('namePh')) + '"></div>' +
+    '<div class="frow"><input id="epU" value="' + esc(me.username) + '" placeholder="' + esc(t('usernamePh')) + '"></div>';
+  modal(t('editProfile'), box, [
     {
-      t: 'Сохранить', pri: true,
+      t: t('save'), pri: true,
       cb: async () => {
         const name = $('epN').value.trim();
         const username = $('epU').value.trim().toLowerCase().replace(/^@/, '');
-        if (!name) { toast('Имя не может быть пустым'); return false; }
+        if (!name) { toast(t('nameEmpty')); return false; }
         try {
-          if (name.length > 64) throw new Error('Имя слишком длинное');
+          if (name.length > 64) throw new Error(t('nameTooLong'));
           const changed = username !== me.username;
           if (changed) {
             if (!/^[a-z][a-z0-9_]{2,31}$/.test(username)) {
-              throw new Error('Юзернейм: латиница/цифры/_, 3–32 символа, начинается с буквы');
+              throw new Error(t('userRule'));
             }
-            if (Object.keys(await fsGet('usernames/' + username)).length) throw new Error('Юзернейм @' + username + ' уже занят');
-            if (Object.keys(await fsGet('channelHandles/' + username)).length) throw new Error('Юзернейм @' + username + ' уже занят каналом');
+            if (Object.keys(await fsGet('usernames/' + username)).length) throw new Error(t('usernameTaken', { a: username }));
+            if (Object.keys(await fsGet('channelHandles/' + username)).length) throw new Error(t('usernameTakenChan', { a: username }));
           }
           const upd = { name: name };
           if (changed) upd.username = username;
@@ -2584,12 +3033,12 @@ function editProfileDialog() {
           updateDrawerHeader();
           renderMyProfile();
         } catch (e) {
-          toast('Ошибка: ' + e.message);
+          toast(t('errPrefix') + e.message);
           return false;
         }
       }
     },
-    { t: 'Отмена' }
+    { t: t('cancel') }
   ]);
 }
 
@@ -2599,7 +3048,7 @@ async function openUserProfile(uid) {
   show('user');
   const box = $('userArea');
   clearNode(box);
-  box.appendChild(el('div', 'card dark', 'Загрузка…'));
+  box.appendChild(el('div', 'card dark', t('loading')));
   try {
     const u = await getUser(uid);
     const card = el('div', 'card');
@@ -2616,7 +3065,7 @@ async function openUserProfile(uid) {
       '<div class="dark small">' + esc(u.status || '') + '</div>'
     ));
     card.appendChild(head);
-    const writeBtn = el('button', 'btn', '💬 Написать');
+    const writeBtn = el('button', 'btn', t('writeBtn'));
     writeBtn.onclick = () => startChat(u.username);
     card.appendChild(writeBtn);
     clearNode(box);
@@ -2627,13 +3076,8 @@ async function openUserProfile(uid) {
     await loadWall(uid, 'userWallBox');
   } catch (e) {
     clearNode(box);
-    box.appendChild(el('div', 'card dark', 'Ошибка: ' + esc(e.message)));
+    box.appendChild(el('div', 'card dark', t('errPrefix') + esc(e.message)));
   }
-}
-
-function startChat(username) {
-  $('etSearch').value = username;
-  startChat();
 }
 
 // ============================================================
@@ -2648,13 +3092,13 @@ function toggleStickerPanel() {
 
 async function loadStickerPacks() {
   if (stickerPacksLoaded) { renderStickerPanel(); return; }
-  $('packLabel').textContent = 'Загрузка паков…';
+  $('packLabel').textContent = t('loadingPacks');
   try {
     const docs = await fsList('users/' + me.uid + '/stickerPacks');
     stickerPacks = docs.map(d => ({
       id: d.id,
       ownerUid: me.uid,
-      name: d.fields.name || 'Пак',
+      name: d.fields.name || t('pack'),
       isPublic: !!d.fields['public'],
       ownerName: d.fields.ownerName || '',
       stickers: (d.fields.stickers || []).filter(Boolean)
@@ -2663,7 +3107,7 @@ async function loadStickerPacks() {
     if (!currentPackId && stickerPacks.length) currentPackId = stickerPacks[0].id;
     renderStickerPanel();
   } catch (e) {
-    $('packLabel').textContent = 'Ошибка паков: ' + e.message;
+    $('packLabel').textContent = t('packsErrPrefix') + e.message;
   }
 }
 
@@ -2687,13 +3131,13 @@ function renderStickerPanel() {
   const installBtn = $('stInstall');
   if (viewingPublicPack !== null) {
     $('packLabel').textContent = pack
-      ? '🌐 ' + pack.name + ' · от ' + (pack.ownerName || '?') + ' (' + pack.stickers.length + ')'
+      ? t('publicPackInfo', { a: pack.name, b: pack.ownerName || '?', c: pack.stickers.length })
       : '';
     installBtn.style.display = 'inline-block';
   } else {
     $('packLabel').textContent = pack
       ? pack.name + ' (' + pack.stickers.length + '/' + MAX_STICKERS_PER_PACK + ')'
-      : 'Паков нет — создайте через «Паки»';
+      : t('noPacks');
     installBtn.style.display = 'none';
   }
 
@@ -2728,27 +3172,29 @@ async function sendSticker(ref) {
     await postChatMessage({
       text: '', images: [], thumb: '', voice: null, audio: null, audioName: '',
       video: null, videoName: '', videoThumb: '',
+      circle: null, circleThumb: '',
       sticker: ref, poll: null,
       reply: messageBarMode === 'reply' ? replyTarget : null
     });
   } catch (e) {
-    toast('Ошибка отправки: ' + e.message);
+    toast(t('sendFailPrefix') + e.message);
   }
   cancelBar();
 }
 
 function addStickerToCurrentPack() {
   if (viewingPublicPack !== null) return;
-  if (!currentPackId) { toast('Сначала выберите или создайте пак'); return; }
+  if (!currentPackId) { toast(t('pickPackFirst')); return; }
   const input = $('stickerPick');
   input.onchange = async () => {
     if (!input.files[0]) return;
     try {
       const pack = stickerPacks.find(p => p.id === currentPackId);
       if (pack.stickers.length >= MAX_STICKERS_PER_PACK) {
-        toast('В паке максимум ' + MAX_STICKERS_PER_PACK + ' стикеров');
+        toast(t('packMax', { a: MAX_STICKERS_PER_PACK }));
         return;
       }
+      // стикер режем в PNG до 180 px — прозрачность сохраняется
       const b64 = await new Promise((resolve, reject) => {
         const img = new Image();
         img.onload = () => {
@@ -2770,7 +3216,7 @@ function addStickerToCurrentPack() {
       pack.stickers = list;
       renderStickerPanel();
     } catch (e) {
-      toast('Ошибка: ' + e.message);
+      toast(t('errPrefix') + e.message);
     }
     input.value = '';
   };
@@ -2788,18 +3234,18 @@ function stickerPackMenu() {
     });
   });
   items.push({
-    t: '＋ Создать новый пак',
+    t: t('newPackBtn'),
     cb: () => {
       const box = el('div');
-      box.innerHTML = '<div class="frow"><input id="pkN" placeholder="Название пака"></div>';
-      modal('Новый пак стикеров', box, [
+      box.innerHTML = '<div class="frow"><input id="pkN" placeholder="' + esc(t('packNamePh')) + '"></div>';
+      modal(t('newPack'), box, [
         {
-          t: 'Создать', pri: true,
+          t: t('create'), pri: true,
           cb: async () => {
-            const name = $('pkN').value.trim() || 'Пак';
+            const name = $('pkN').value.trim() || t('pack');
             try {
               if (stickerPacks.length >= MAX_STICKER_PACKS) {
-                toast('Максимум ' + MAX_STICKER_PACKS + ' паков на пользователя');
+                toast(t('maxPacks', { a: MAX_STICKER_PACKS }));
                 return false;
               }
               const id = await fsPost('users/' + me.uid + '/stickerPacks', {
@@ -2810,19 +3256,19 @@ function stickerPackMenu() {
               currentPackId = id;
               viewingPublicPack = null;
               renderStickerPanel();
-            } catch (e) { toast('Ошибка: ' + e.message); }
+            } catch (e) { toast(t('errPrefix') + e.message); }
           }
         },
-        { t: 'Отмена' }
+        { t: t('cancel') }
       ]);
     }
   });
   if (currentPackId && viewingPublicPack === null) {
     const pack = stickerPacks.find(p => p.id === currentPackId);
     items.push({
-      t: '🗑 Удалить выбранный пак',
+      t: t('deletePack'),
       cb: () => {
-        if (!confirm('Пак «' + pack.name + '» и все его стикеры будут удалены.')) return;
+        if (!confirm(t('delPackConfirm', { a: pack.name }))) return;
         pack.stickers.forEach(s => deleteMediaRef(s));
         fsDelete('users/' + me.uid + '/stickerPacks/' + currentPackId).catch(() => {});
         stickerPacks = stickerPacks.filter(p => p.id !== currentPackId);
@@ -2831,24 +3277,25 @@ function stickerPackMenu() {
       }
     });
     items.push({
-      t: pack.isPublic ? '🔒 Убрать из общих' : '🌐 Сделать пак общим',
+      t: pack.isPublic ? t('unshare') : t('share'),
       cb: () => {
         fsSet('users/' + me.uid + '/stickerPacks/' + currentPackId, { 'public': !pack.isPublic })
           .then(() => {
             pack.isPublic = !pack.isPublic;
             renderStickerPanel();
-            toast(pack.isPublic ? 'Пак теперь виден всем' : 'Пак скрыт из общих');
+            toast(pack.isPublic ? t('packPublic') : t('packHidden'));
           })
-          .catch(e => toast('Ошибка: ' + e.message));
+          .catch(e => toast(t('errPrefix') + e.message));
       }
     });
   }
-  items.push({ t: '🌐 Смотреть общие паки', cb: () => loadPublicPacks() });
-  modal('Паки стикеров', null, items);
+  items.push({ t: t('viewPublic'), cb: () => loadPublicPacks() });
+  modal(t('packs'), null, items);
 }
 
 async function loadPublicPacks() {
   try {
+    // group: true — всеDescendants по коллекции users/*/stickerPacks
     const docs = await fsQuery({ col: 'stickerPacks', group: true, field: 'public', val: true, limit: 100 });
     publicPacks = docs.map(doc => {
       const after = doc.name.slice(doc.name.indexOf('/documents/') + '/documents/'.length);
@@ -2856,29 +3303,29 @@ async function loadPublicPacks() {
       return {
         id: doc.id,
         ownerUid: segments[1] || '',
-        name: doc.fields.name || 'Пак',
+        name: doc.fields.name || t('pack'),
         isPublic: true,
         ownerName: doc.fields.ownerName || '',
         stickers: (doc.fields.stickers || []).filter(Boolean)
       };
     }).filter(p => p.ownerUid !== me.uid);
-    if (!publicPacks.length) { toast('Общих паков пока нет'); return; }
-    modal('Общие паки', null, publicPacks.map((p, idx) => ({
-      t: p.name + ' · от ' + (p.ownerName || '?') + ' (' + p.stickers.length + ')',
+    if (!publicPacks.length) { toast(t('noPublic')); return; }
+    modal(t('publicPacksTitle'), null, publicPacks.map((p, idx) => ({
+      t: p.name + ' ' + t('fromX', { a: p.ownerName || '?' }) + ' (' + p.stickers.length + ')',
       cb: () => { viewingPublicPack = idx; renderStickerPanel(); }
     })));
   } catch (e) {
-    toast('Ошибка: ' + e.message);
+    toast(t('errPrefix') + e.message);
   }
 }
 
 async function installCurrentPublicPack() {
   const src = viewingPublicPack !== null ? publicPacks[viewingPublicPack] : null;
   if (!src) return;
-  toast('Устанавливаем копию…');
+  toast(t('installing'));
   try {
-    if (stickerPacks.length >= MAX_STICKER_PACKS) { toast('Максимум ' + MAX_STICKER_PACKS + ' паков'); return; }
-    const newName = src.name + ' (копия)';
+    if (stickerPacks.length >= MAX_STICKER_PACKS) { toast(t('maxPacks', { a: MAX_STICKER_PACKS })); return; }
+    const newName = src.name + t('copySuffix');
     const id = await fsPost('users/' + me.uid + '/stickerPacks', {
       name: newName, stickers: [], 'public': false,
       ownerId: me.uid, ownerName: me.name, updatedAt: Date.now()
@@ -2893,9 +3340,9 @@ async function installCurrentPublicPack() {
     currentPackId = id;
     viewingPublicPack = null;
     renderStickerPanel();
-    toast('Пак установлен');
+    toast(t('packInstalled'));
   } catch (e) {
-    toast('Ошибка установки: ' + e.message);
+    toast(t('installFailPrefix') + e.message);
   }
 }
 
@@ -2910,11 +3357,12 @@ function modal(title, body, buttons) {
   if (typeof body === 'string') box.appendChild(el('div', '', body));
   else if (body) box.appendChild(body);
   const row = el('div', 'mbs');
-  (buttons || [{ t: 'Закрыть' }]).forEach(btn => {
+  (buttons || [{ t: t('close') }]).forEach(btn => {
     const b = document.createElement('button');
     b.textContent = btn.t;
     if (btn.pri) b.className = 'pri';
     b.onclick = () => {
+      // cb вернул false — окно не закрываем (ошибка валидации)
       if (btn.cb && btn.cb() === false) return;
       hideModal();
     };
@@ -2929,7 +3377,7 @@ function hideModal() {
 }
 
 // ============================================================
-// СОБЫТИЯ И СТАРТ
+// СОБЫТИЯ И НАСТРОЙКИ
 // ============================================================
 $('etMessage').addEventListener('keydown', e => {
   if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); doSend(); }
@@ -2952,8 +3400,6 @@ function applySettings() {
   document.body.classList.toggle('dark', s.theme === 'dark');
   document.documentElement.style.setProperty('--msg-font', s.msgFont + 'px');
   document.body.style.fontSize = s.uiScale + '%';
-  const b = document.getElementById('themeBtn');
-  if (b) b.textContent = s.theme === 'dark' ? '☀' : '🌙';
 }
 
 function setSetting(key, val) {
@@ -2979,8 +3425,8 @@ function pickChatWall() {
       try {
         localStorage.setItem('wk_chatwall', c.toDataURL('image/jpeg', 0.55));
         applyChatWallToOpen();
-        toast('Обои установлены');
-      } catch (e) { toast('Картинка слишком большая'); }
+        toast(t('wallSet'));
+      } catch (e) { toast(t('wallTooBig')); }
     };
     img.src = URL.createObjectURL(f);
   };
@@ -2990,7 +3436,7 @@ function pickChatWall() {
 function clearChatWall() {
   localStorage.removeItem('wk_chatwall');
   applyChatWallToOpen();
-  toast('Обои сброшены');
+  toast(t('wallCleared'));
 }
 
 function applyChatWallToOpen() {
@@ -3005,33 +3451,43 @@ function settingsDialog() {
   const s = getSettings();
   const box = el('div');
   box.innerHTML =
-    '<div class="frow"><label>Тема</label><br>' +
-    '<button class="btn gray" id="stTheme">' + (s.theme === 'dark' ? '☀ Светлая' : '🌙 Тёмная') + '</button></div>' +
-    '<div class="frow"><label>Размер текста в чатах: <b id="stFontLbl">' + s.msgFont + ' px</b></label>' +
+    '<div class="frow"><label>' + esc(t('theme')) + '</label><br>' +
+    '<button class="btn gray" id="stTheme">' + esc(s.theme === 'dark' ? t('lightTheme') : t('darkTheme')) + '</button></div>' +
+    '<div class="frow"><label>' + esc(t('msgFont', { a: s.msgFont })) + '</label>' +
     '<input type="range" id="stFont" min="12" max="26" step="1" value="' + s.msgFont + '"></div>' +
-    '<div class="frow"><label>Масштаб интерфейса: <b id="stScaleLbl">' + s.uiScale + '%</b></label>' +
+    '<div class="frow"><label>' + esc(t('uiScale', { a: s.uiScale })) + '</label>' +
     '<input type="range" id="stScale" min="80" max="140" step="5" value="' + s.uiScale + '"></div>' +
-    '<div class="frow"><label>Обои в чатах</label><br>' +
-    '<button class="btn gray" onclick="pickChatWall()">Выбрать обои</button> ' +
-    '<button class="btn gray" onclick="clearChatWall()">Сбросить обои</button></div>';
-  modal('Настройки', box, [
-    { t: 'Готово' }
-  ]);
+    '<div class="frow"><label>' + esc(t('wallpaper')) + '</label><br>' +
+    '<button class="btn gray" onclick="pickChatWall()">' + esc(t('pickWall')) + '</button> ' +
+    '<button class="btn gray" onclick="clearChatWall()">' + esc(t('resetWall')) + '</button></div>' +
+    '<div class="frow"><label>' + esc(t('language')) + '</label><br>' +
+    '<select id="stLang">' +
+    '<option value="ru"' + (lang === 'ru' ? ' selected' : '') + '>' + esc(t('russian')) + '</option>' +
+    '<option value="en"' + (lang === 'en' ? ' selected' : '') + '>' + esc(t('english')) + '</option>' +
+    '</select></div>';
+  modal(t('settings'), box, [{ t: t('done') }]);
   $('stTheme').onclick = () => {
-    const t = document.body.classList.contains('dark') ? 'light' : 'dark';
-    setSetting('wk_theme', t);
-    $('stTheme').textContent = t === 'dark' ? '☀ Светлая' : '🌙 Тёмная';
+    const nt = document.body.classList.contains('dark') ? 'light' : 'dark';
+    setSetting('wk_theme', nt);
+    $('stTheme').textContent = nt === 'dark' ? t('lightTheme') : t('darkTheme');
   };
   $('stFont').oninput = (e) => {
-    $('stFontLbl').textContent = e.target.value + ' px';
     setSetting('wk_msgFont', e.target.value);
+    e.target.parentElement.querySelector('label').innerHTML =
+      esc(t('msgFont', { a: e.target.value }));
   };
   $('stScale').oninput = (e) => {
-    $('stScaleLbl').textContent = e.target.value + '%';
     setSetting('wk_uiScale', e.target.value);
+    e.target.parentElement.querySelector('label').innerHTML =
+      esc(t('uiScale', { a: e.target.value }));
   };
+  $('stLang').onchange = (e) => setLang(e.target.value);
 }
 
+// ============================================================
+// СТАРТ
+// ============================================================
+applyTranslations();
 applySettings();
 
 (function autoLogin() {
@@ -3039,7 +3495,7 @@ applySettings();
   if (!saved) return;
   try {
     savedCreds = JSON.parse(saved);
-    $('liErr').textContent = 'Вход…';
+    $('liErr').textContent = t('autoLoginText');
     doLogin(savedCreds.u, savedCreds.p, false)
       .then(enterApp)
       .catch(() => { $('liErr').textContent = ''; });
