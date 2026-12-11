@@ -1192,6 +1192,10 @@ function offerDownload(b64, name, mime) {
 function renderMessageRow(m) {
   const row = el('div', 'mrow' + (m.mine ? ' mine' : ''));
 
+  // Время, когда собеседник читал этот чат. Если данных нет — 0,
+  // тогда под своими сообщениями просто рисуется одна галочка.
+  const otherReadTs = (currentChat && currentChat.otherReadTs) || 0;
+
   if (!m.mine) {
     const av = document.createElement('img');
     av.className = 'av';
