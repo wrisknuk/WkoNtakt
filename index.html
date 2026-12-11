@@ -1057,13 +1057,19 @@ function renderMessages(scrollToBottom) {
   const wasAtBottom = box.scrollTop + box.clientHeight >= box.scrollHeight - 60;
   const prevScroll = box.scrollTop;
   clearNode(box);
-  messages.forEach(m => box.appendChild(renderMessageRow(m)));
+  let dividerShown = false;
+  messages.forEach(m => {
+    if (unreadBoundary && !dividerShown && !m.mine && m.createdAt >= unreadBoundary) {
+      box.appendChild(el('div', 'unread-divider', 'Непрочитанные сообщения'));
+      dividerShown = true;
+    }
+    box.appendChild(renderMessageRow(m));
+  });
   hydrateImages(box);
   if (scrollToBottom || wasAtBottom) box.scrollTop = box.scrollHeight;
   else box.scrollTop = prevScroll;
 }
-// MIME по расширению — файлы хранятся как есть, без перекодирования,
-// поэтому тип ставим по имени файла, а не вслепую
+
 const MIME_BY_EXT = {
   mp4: 'video/mp4', webm: 'video/webm', mov: 'video/quicktime',
   '3gp': 'video/3gpp', '3gpp': 'video/3gpp', mkv: 'video/x-matroska', avi: 'video/x-msvideo',
@@ -1075,12 +1081,11 @@ function extOf(name) {
   if (!name || name.indexOf('.') < 0) return '';
   return name.slice(name.lastIndexOf('.') + 1).toLowerCase();
 }
-  
-  function mediaMime(name, fallback) {
+
+function mediaMime(name, fallback) {
   return MIME_BY_EXT[extOf(name)] || fallback;
 }
 
-// определяем настоящий формат по первым байтам файла
 function sniffMediaMime(b64) {
   const s = cleanB64(b64);
   if (s.length < 16) return { mime: '', kind: '' };
@@ -1111,7 +1116,6 @@ function base64ToBytes(b64) {
   return bytes;
 }
 
-// Запасной выход: если браузер не умеет формат — даём скачать файл
 function offerDownload(b64, name, mime) {
   const s = cleanB64(b64);
   let hexHead = '';
@@ -1133,9 +1137,9 @@ function offerDownload(b64, name, mime) {
   link.style.cssText = 'display:inline-block;margin-top:10px;text-decoration:none';
   box.appendChild(link);
   modal('Медиафайл', box, [{ t: 'Закрыть' }]);
-  }
+}
 
-  function renderMessageRow(m) {
+function renderMessageRow(m) {
   const row = el('div', 'mrow' + (m.mine ? ' mine' : ''));
 
   if (!m.mine) {
@@ -1151,7 +1155,9 @@ function offerDownload(b64, name, mime) {
 
   const bubble = el('div', 'bub');
   const who = m.mine ? 'Вы' : (m.senderName || 'Собеседник');
-  bubble.appendChild(el('div', 'meta', esc(who) + ' · ' + formatStamp(m.createdAt)));
+  let meta = esc(who) + ' · ' + formatStamp(m.createdAt);
+  if (m.mine) meta += ' · ' + (m.createdAt <= otherReadTs ? '✓✓' : '✓');
+  bubble.appendChild(el('div', 'meta', meta));
 
   if (m.replyToId) {
     bubble.appendChild(el('div', 'quote',
@@ -1400,7 +1406,6 @@ function pollDialog() {
   ]);
 }
 
-// ==== ЗАПИСЬ ГОЛОСОВЫХ ====
 async function startRecording() {
   try {
     const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -1429,7 +1434,6 @@ async function stopRecording(send) {
   updateAttachHint();
 }
 
-// ==== ЕДИНАЯ ОТПРАВКА СООБЩЕНИЯ ====
 async function postChatMessage(data) {
   const now = Date.now();
   const fields = { text: data.text || '', senderId: me.uid, createdAt: now };
@@ -1454,7 +1458,6 @@ async function postChatMessage(data) {
     fields.replyToName = data.reply.name || '';
   }
 
-  // превью для списка чатов
   let preview = fields.text;
   if (!preview && data.sticker) preview = 'Стикер';
   else if (!preview && data.poll) preview = '📊 ' + data.poll.q;
@@ -1476,9 +1479,11 @@ async function postChatMessage(data) {
     })
   ];
   if (other) {
+    let unread = 0;
+    try { unread = toNumber((await fsGet('userChats/' + other + '/chats/' + currentChat.id)).unread); } catch (e) {}
     jobs.push(fsSet('userChats/' + other + '/chats/' + currentChat.id, {
       otherUid: me.uid, otherName: me.name, otherAvatar: me.avatar,
-      lastText: preview, updatedAt: now
+      lastText: preview, updatedAt: now, unread: unread + 1
     }));
   }
   await Promise.all(jobs);
@@ -1494,7 +1499,6 @@ async function postChatMessage(data) {
 async function doSend() {
   const text = $('etMessage').value.trim();
 
-  // режим правки: ➤ сохраняет текст вместо отправки нового
   if (messageBarMode === 'edit') {
     if (!replyTarget || !text) { cancelBar(); return; }
     const id = replyTarget.id;
@@ -1549,7 +1553,6 @@ async function voteInChat(m, idx) {
   }
 }
 
-// ==== ВОСПРОИЗВЕДЕНИЕ ====
 function playButton(id, ref, label, name) {
   const b = el('button', 'btn gray', esc(playingId === id ? '■ ' + label : label));
   b.style.cssText = 'margin:4px 0;max-width:100%';
@@ -1575,7 +1578,6 @@ function blobUrlOf(b64, mime) {
   return URL.createObjectURL(new Blob([b64ToU8(b64)], { type: mime || 'application/octet-stream' }));
 }
 
-// === помощники: чистый base64 -> байты -> Blob ===
 function b64Clean(s) { return (s || '').replace(/[^A-Za-z0-9+/=]/g, ''); }
 function b64ToU8(s) {
   const bin = atob(b64Clean(s));
@@ -1610,7 +1612,6 @@ async function togglePlay(id, ref, btn, label, name) {
         return;
       } catch (e) { console.warn('mime failed:', mime, e); }
     }
-    // последний шанс: Web Audio — не зависит от контейнера
     try {
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       const buf = await audioCtx.decodeAudioData(bytes.buffer.slice(0));
@@ -1680,9 +1681,8 @@ function hideOverlay() {
 }
 
 // ============================================================
-// РЕАКЦИИ И ОПРОСЫ (общие для ленты, стен и каналов)
+// РЕАКЦИИ И ОПРОСЫ
 // ============================================================
-// scope: канальные посты — channelId, посты стены — uid автора
 function scopeOf(p) {
   if (p.isChannel && p.channelId) return p.channelId;
   return p.authorId || '';
@@ -1807,7 +1807,6 @@ async function loadFeed() {
   try {
     const docs = await fsQuery({ col: 'posts', order: 'createdAt', dir: 'DESCENDING', limit: 30 });
     const posts = docs.map(d => parsePost(d.id, d.fields));
-    // имя канала всегда из документа канала
     await Promise.all(posts.filter(p => p.isChannel).map(async p => {
       const c = await getChannel(p.channelId);
       if (c.name) { p.authorName = c.name; p.channelAvatar = c.avatar; }
@@ -1851,7 +1850,6 @@ async function loadWall(uid, boxId) {
 
 function renderPostCard(p) {
   const card = el('div', 'card');
-
   const head = el('div', 'post-head');
   const av = document.createElement('img');
   av.className = 'pav';
@@ -2020,7 +2018,7 @@ async function renderChannelList() {
   box.appendChild(top);
   try {
     const docs = await fsList('channels');
-    docs.sort((a, b) => toNumber(a.fields.createdAt) - toNumber(b.fields.createdAt));
+    docs.sort((a, b) => toNumber(a.fields.createdAt) - toNumber(b.createdAt));
     if (!docs.length) box.appendChild(el('div', 'card dark', 'Каналов пока нет.'));
     docs.forEach(doc => {
       const c = doc.fields;
@@ -2068,7 +2066,6 @@ async function openChannel(channelId) {
   );
   row.appendChild(info);
 
-  // автор канала: клик по @username открывает его профиль
   if (c.adminId) {
     getUser(c.adminId).then(u => {
       if (!u.username) return;
@@ -2116,7 +2113,6 @@ async function openChannel(channelId) {
       col: 'posts', order: 'createdAt', dir: 'DESCENDING', limit: 30
     });
     if (!docs.length) {
-      // посты могли лежать картой внутри документа канала — подхватываем их
       const parent = await fsGet('channelPosts/' + channelId).catch(() => ({}));
       if (parent.posts && typeof parent.posts === 'object') {
         docs = Object.keys(parent.posts).map(k => ({ id: k, fields: parent.posts[k] || {} }));
@@ -2467,7 +2463,7 @@ async function renderMyProfile() {
   const statusRow = el('div', 'row');
   const statusInput = document.createElement('input');
   statusInput.value = me.status;
-  statusInput.placeholder = 'Статus';
+  statusInput.placeholder = 'Статус';
   statusInput.oninput = () => { me.status = statusInput.value; };
   statusRow.appendChild(statusInput);
   const saveBtn = el('button', 'btn', 'OK');
@@ -2567,7 +2563,7 @@ async function openUserProfile(uid) {
     ));
     card.appendChild(head);
     const writeBtn = el('button', 'btn', '💬 Написать');
-    writeBtn.onclick = () => startChatWithUsername(u.username);
+    writeBtn.onclick = () => startChat(u.username);
     card.appendChild(writeBtn);
     clearNode(box);
     box.appendChild(card);
@@ -2579,6 +2575,11 @@ async function openUserProfile(uid) {
     clearNode(box);
     box.appendChild(el('div', 'card dark', 'Ошибка: ' + esc(e.message)));
   }
+}
+
+function startChat(username) {
+  $('etSearch').value = username;
+  startChat();
 }
 
 // ============================================================
@@ -2647,6 +2648,7 @@ function renderStickerPanel() {
   if (!pack) return;
   pack.stickers.forEach(ref => {
     const im = document.createElement('img');
+    im.className = 'sticker';
     im.dataset.ref = ref;
     im.onclick = () => sendSticker(ref);
     grid.appendChild(im);
@@ -2693,7 +2695,6 @@ function addStickerToCurrentPack() {
         toast('В паке максимум ' + MAX_STICKERS_PER_PACK + ' стикеров');
         return;
       }
-      // стикер: маленький квадрат до 180px, PNG сохраняет прозрачность
       const b64 = await new Promise((resolve, reject) => {
         const img = new Image();
         img.onload = () => {
@@ -2793,11 +2794,9 @@ function stickerPackMenu() {
 }
 
 async function loadPublicPacks() {
-  toast('Загружаем общие паки…');
   try {
     const docs = await fsQuery({ col: 'stickerPacks', group: true, field: 'public', val: true, limit: 100 });
     publicPacks = docs.map(doc => {
-      // name = .../documents/users/{uid}/stickerPacks/{packId}
       const after = doc.name.slice(doc.name.indexOf('/documents/') + '/documents/'.length);
       const segments = after.split('/');
       return {
@@ -2830,7 +2829,6 @@ async function installCurrentPublicPack() {
       name: newName, stickers: [], 'public': false,
       ownerId: me.uid, ownerName: me.name, updatedAt: Date.now()
     });
-    // «установить копию»: перекачиваем стикеры в собственные данные
     const copied = [];
     for (let i = 0; i < Math.min(src.stickers.length, MAX_STICKERS_PER_PACK); i++) {
       try { copied.push(await resolveMedia(src.stickers[i])); } catch (e) {}
@@ -2887,7 +2885,6 @@ $('etSearch').addEventListener('keydown', e => {
   if (e.key === 'Enter') startChat();
 });
 
-  // ===== Настройки =====
 function getSettings() {
   return {
     theme: localStorage.getItem('wk_theme') || 'light',
@@ -2911,7 +2908,6 @@ function setSetting(key, val) {
   if (typeof rerender === 'function' && rerender) rerender();
 }
 
-// обои чатов: глобальная картинка, хранится локально
 function pickChatWall() {
   const inp = document.createElement('input');
   inp.type = 'file';
@@ -2996,14 +2992,3 @@ applySettings();
   } catch (e) {}
 })();
 </script>
-  <script>
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('sw.js', {
-        scope: '/WkoNtakt/'
-      });
-    });
-  }
-  </script>
-</body>
-</html>
