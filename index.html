@@ -1087,17 +1087,37 @@ function renderMessages(scrollToBottom) {
   const wasAtBottom = box.scrollTop + box.clientHeight >= box.scrollHeight - 60;
   const prevScroll = box.scrollTop;
   clearNode(box);
+
+  // Граница непрочитанных: когда пользователь последний раз дочитал этот чат.
+  // Читаем ДО записи нового времени, чтобы текущая отрисовка ещё показала разделитель.
+  let unreadBoundary = null;
+  try {
+    const store = JSON.parse(localStorage.getItem('wk_lastread') || '{}');
+    if (typeof store[currentChat.id] === 'number') unreadBoundary = store[currentChat.id];
+  } catch (e) {}
+
   let dividerShown = false;
   messages.forEach(m => {
-    if (unreadBoundary && !dividerShown && !m.mine && m.createdAt >= unreadBoundary) {
+    if (unreadBoundary !== null && !dividerShown && !m.mine && m.createdAt >= unreadBoundary) {
       box.appendChild(el('div', 'unread-divider', 'Непрочитанные сообщения'));
       dividerShown = true;
     }
     box.appendChild(renderMessageRow(m));
   });
   hydrateImages(box);
+
   if (scrollToBottom || wasAtBottom) box.scrollTop = box.scrollHeight;
   else box.scrollTop = prevScroll;
+
+  // Если всё сообщение видно (пролистали до низа или открыли чат) — помечаем чат прочитанным.
+  // Это обновление именно ПОСЛЕ отрисовки, поэтому разделитель на текущем экране не пропадает.
+  if (scrollToBottom || wasAtBottom) {
+    try {
+      const store = JSON.parse(localStorage.getItem('wk_lastread') || '{}');
+      store[currentChat.id] = Date.now();
+      localStorage.setItem('wk_lastread', JSON.stringify(store));
+    } catch (e) {}
+  }
 }
 
 const MIME_BY_EXT = {
