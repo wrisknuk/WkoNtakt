@@ -2,6 +2,7 @@
 
 /* ===== База ===== */
 * { box-sizing: border-box; }
+:root { --msg-font: 13px; }
 html { font-size: 13px; }
 body {
   margin: 0;
@@ -33,6 +34,7 @@ input, textarea, select {
   width: 100%;
   background: #fff;
   color: #000;
+  accent-color: #5181b8;
 }
 input:focus, textarea:focus, select:focus {
   border-color: #4a76a8;
@@ -337,7 +339,7 @@ input[type=range] { width: 100%; padding: 0; border: none; }
   min-width: 0;
   background: transparent;
   padding: 0;
-  font-size: var(--msg-font, 13px);
+  font-size: var(--msg-font);
   color: #000;
   line-height: 1.4;
 }
@@ -530,14 +532,13 @@ img.circle {
   margin-left: 16px;
   margin-right: 16px;
 }
+/* Прямым полям внутри модалки отступы учитываются в ширине — иначе вылезают за край */
 .mbox > input,
 .mbox > textarea,
 .mbox > select {
   width: calc(100% - 32px);
   margin-top: 12px;
 }
-/* Поля, завёрнутые в div, живут по общим правилам */
-.mbox input, .mbox textarea, .mbox select { width: 100%; }
 .mbs {
   text-align: right;
   margin-top: 14px;
@@ -562,12 +563,14 @@ body.dark .top, body.dark #drawer .uinfo, body.dark .mt {
   border-bottom-color: #3a3b3c;
   color: #e1e3e6;
 }
+body.dark .top .ic:hover, body.dark .top .tt:hover { background: #3a3b3c; }
 body.dark #drawer { background: #141414; border-color: #2c2d2e; }
 body.dark .card, body.dark .mbox, body.dark #stories, body.dark .spn, body.dark .ch-item, body.dark #msgList {
   background: #222224;
   border-color: #363738;
   color: #e1e3e6;
 }
+body.dark .msg { background: #19191a; }
 body.dark .comp, body.dark .ahint, body.dark #replyBar, body.dark .mbs {
   background: #2a2a2d;
   border-color: #363738;
@@ -588,6 +591,8 @@ body.dark .btn.gray, body.dark .mbs button, body.dark .react button:hover, body.
   background: #333436;
   color: #e1e3e6;
 }
+body.dark .poll-opt:hover, body.dark .sgrid img:hover { background: #3a3b3c; }
+body.dark .poll-opt.mine { color: #fff; }
 body.dark button.pri, body.dark .mbs button.pri, body.dark .btn {
   background: #4a76a8;
   color: #fff;
@@ -606,3 +611,13 @@ body.dark .react, body.dark .mbs, body.dark .ch-item, body.dark .unread-divider 
   border-color: #363738;
 }
 body.dark .unread-divider { background: #2a2a2d; color: #99a2ad; }
+body.dark .storyc { border-color: #444546; }
+body.dark .ptime, body.dark .muted, body.dark .dark, body.dark .small, body.dark .dots {
+  color: #99a2ad;
+}
+body.dark .err { color: #e57373; }
+/* В тёмной теме с обоями подложка тёмная, иначе строки были бы белыми пятнами */
+body.dark #msgList.wallpaper .mrow {
+  background: rgba(20, 20, 20, 0.72);
+  border-bottom-color: rgba(255, 255, 255, 0.06);
+}
