@@ -1,133 +1,209 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>WkoNtakt</title>
-  <link rel="stylesheet" href="style.css?v=2">
-  <link rel="icon" href="logo.png?v=1">
-  <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#4a76a8">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WkoNtakt</title>
+<meta name="theme-color" content="#4a76a8">
+<style>
+*{box-sizing:border-box}
+:root{--msgfont:15px}
+body{margin:0;background:var(--bg);font:14px/1.35 -apple-system,'Segoe UI',Roboto,Arial,sans-serif;color:var(--text)}
+:root,body.light{--bg:#edeef0;--card:#ffffff;--text:#1c1c1c;--muted:#767676;--blue:#5181b8;--line:#dfe1e6;--panel:#ffffff;--topbg:#4a76a8;--topfg:#ffffff;--inputbg:#ffffff;--bubother:#ffffff;--bubmine:#e1e7ed}
+body.dark{--bg:#19191a;--card:#232324;--text:#e8e8e8;--muted:#9a9a9a;--blue:#71aaeb;--line:#343436;--panel:#2a2a2b;--topbg:#232324;--topfg:#e8e8e8;--inputbg:#2c2c2e;--bubother:#2a2a2b;--bubmine:#34373b}
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;background:var(--topbg);color:var(--topfg);padding:8px 10px}
+.ic{background:none;border:none;color:var(--topfg);font-size:20px;padding:2px 8px;cursor:pointer}
+.brand{font-weight:600;white-space:nowrap}
+.tt{font-weight:600;flex:1;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#drawer{position:fixed;top:0;left:-260px;bottom:0;width:260px;background:var(--panel);z-index:30;transition:left .2s;box-shadow:2px 0 12px rgba(0,0,0,.15);padding:12px 0;overflow-y:auto}
+#drawer.open{left:0}
+.uinfo{display:flex;align-items:center;gap:10px;padding:8px 16px 14px;border-bottom:1px solid var(--line)}
+.dn{padding:11px 16px;cursor:pointer;color:var(--text)}
+.dn:hover{background:var(--line)}
+.av{width:48px;height:48px;border-radius:50%;background:#c7d1de;object-fit:cover}
+.sec{display:none;padding:10px;max-width:720px;margin:0 auto}
+.sec.active{display:block}
+.card{background:var(--card);border-radius:10px;padding:12px;margin-bottom:10px;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.row{display:flex;gap:8px;align-items:center}
+.grow{flex:1;min-width:0}
+input,textarea,select{background:var(--inputbg);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:9px 10px;font:inherit;width:100%}
+textarea{resize:vertical}
+.frow{margin-bottom:10px}
+.btn{background:var(--blue);color:#fff;border:none;border-radius:8px;padding:9px 14px;font:inherit;cursor:pointer;white-space:nowrap}
+.btn.gray{background:var(--line);color:var(--text)}
+.btn:active{opacity:.8}
+.small{font-size:12px;color:var(--muted)}
+.dark{color:var(--muted)}
+.blue{color:var(--blue)}
+.err{color:#d6554f;font-size:13px;min-height:16px;margin-top:6px;word-break:break-word}
+.ch-item{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:10px;padding:10px 12px;margin-bottom:6px;cursor:pointer}
+.ch-item:active{background:var(--line)}
+#msgList{position:fixed;top:49px;bottom:56px;left:0;right:0;overflow-y:auto;padding:10px;background:var(--bg)}
+.mrow{display:flex;margin-bottom:8px}
+.mrow.mine{justify-content:flex-end}
+.bub{max-width:82%;background:var(--bubother);border-radius:12px;padding:8px 11px;box-shadow:0 1px 2px rgba(0,0,0,.1);font-size:var(--msgfont);word-break:break-word}
+.mrow.mine .bub{background:var(--bubmine)}
+.meta{font-size:11px;color:var(--muted);margin-bottom:3px}
+.quote{border-left:3px solid var(--blue);padding:3px 8px;margin:4px 0;font-size:12px;color:var(--muted);background:rgba(81,129,184,.08);border-radius:4px}
+.pimg{max-width:100%;border-radius:8px;margin:4px 0;cursor:pointer;display:block}
+.sticker{width:110px;height:110px;object-fit:contain;display:block;margin:2px 0}
+.circle{width:150px;height:150px;border-radius:50%;object-fit:cover;cursor:pointer;display:block}
+.sti{width:64px;height:64px;object-fit:contain;cursor:pointer;background:transparent}
+.sgrid{display:flex;flex-wrap:wrap;gap:6px;max-height:220px;overflow-y:auto}
+#stickPanel{position:fixed;left:0;right:0;bottom:56px;background:var(--panel);padding:10px;box-shadow:0 -2px 10px rgba(0,0,0,.2);display:none;z-index:8;max-height:320px;overflow-y:auto}
+.comp{position:fixed;left:0;right:0;bottom:0;display:flex;gap:6px;padding:8px;background:var(--panel);z-index:9}
+.comp input{border-radius:20px}
+#replyBar{display:none;align-items:center;gap:8px;background:var(--panel);padding:6px 12px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+.unread-divider{text-align:center;font-size:12px;color:var(--muted);margin:10px 0;position:relative}
+.unread-divider:before{content:'';display:inline-block;width:70px;height:1px;background:var(--line);vertical-align:middle;margin-right:8px}
+.unread-divider:after{content:'';display:inline-block;width:70px;height:1px;background:var(--line);vertical-align:middle;margin-left:8px}
+.dots{background:none;border:none;color:var(--muted);font-size:16px;cursor:pointer;padding:2px 4px}
+#overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:50;align-items:center;justify-content:center}
+#overlay img,#overlay video{max-width:100%;max-height:100%}
+#storyView{display:none;position:fixed;inset:0;background:#000;z-index:60;flex-direction:column;color:#fff}
+.sc{flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer}
+.sc img,.sc video{max-width:100%;max-height:100%;object-fit:contain}
+.storyc{width:62px;height:62px;border-radius:50%;object-fit:cover;border:2px solid var(--blue);cursor:pointer;margin-right:8px}
+.storyc.unv{border-color:#e64646}
+#stories{display:flex;overflow-x:auto;padding:4px 2px 10px}
+.react{display:flex;gap:4px;flex-wrap:wrap;margin-top:8px}
+.react button{background:var(--line);border:none;border-radius:14px;padding:3px 9px;font:inherit;cursor:pointer;font-size:13px}
+.react button.mine{background:var(--blue);color:#fff}
+.poll-opt{display:block;width:100%;text-align:left;background:var(--line);color:var(--text);border:none;border-radius:8px;padding:8px 10px;margin:4px 0;font:inherit;cursor:pointer}
+.poll-opt.mine{outline:2px solid var(--blue)}
+.post-head{display:flex;align-items:center;gap:10px}
+.pav{width:44px;height:44px;border-radius:50%;background:#c7d1de;object-fit:cover;cursor:pointer}
+.pname{cursor:pointer;font-weight:600}
+.ptime{font-size:12px;color:var(--muted);margin:4px 0}
+.msg{position:fixed;inset:0;background:var(--bg);z-index:20;display:none;flex-direction:column}
+.msg.open{display:block}
+#modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:70;align-items:flex-end;justify-content:center}
+.mbox{background:var(--panel);border-radius:14px 14px 0 0;width:100%;max-width:560px;padding:16px;max-height:86vh;overflow-y:auto}
+.mtitle{font-weight:600;font-size:16px;margin-bottom:12px;color:var(--text)}
+.ahint{background:rgba(81,129,184,.12);color:var(--blue);border-radius:8px;padding:6px 10px;font-size:13px;margin:6px 0}
+.spn{position:fixed;left:0;right:0;bottom:56px;background:var(--panel);padding:10px;box-shadow:0 -2px 10px rgba(0,0,0,.2);display:none;z-index:8}
+#login input{margin-bottom:10px}
+</style>
 </head>
-<body>
+<body class="light">
 
 <!-- Экран входа -->
 <div id="login" style="max-width:360px;margin:8vh auto;padding:16px">
-  <h1 style="text-align:center;color:#5181b8;margin:0 0 16px 0">WkoNtakt</h1>
-  <form onsubmit="event.preventDefault(); uiLogin()">
-    <div class="frow"><input id="liUser" placeholder="Ник" autocomplete="username" data-i18n-ph="nickPh"></div>
-    <div class="frow"><input id="liName" placeholder="Имя (для регистрации)" data-i18n-ph="nameRegPh"></div>
-    <div class="frow"><input id="liPass" type="password" placeholder="Пароль" autocomplete="current-password" data-i18n-ph="passwordPh"></div>
-    <div class="row" style="margin-top:12px">
-      <button class="btn grow" type="submit" data-i18n="login">Войти</button>
-      <button class="btn gray grow" type="button" onclick="uiReg()" data-i18n="register">Создать аккаунт</button>
-    </div>
-  </form>
-  <div class="err" id="liErr"></div>
+<h1 style="text-align:center;color:#5181b8;margin:0 0 16px 0">WkoNtakt</h1>
+<form onsubmit="event.preventDefault(); uiLogin()">
+<div class="frow"><input id="liUser" placeholder="Ник" autocomplete="username" data-i18n-ph="nickPh"></div>
+<div class="frow"><input id="liName" placeholder="Имя (для регистрации)" data-i18n-ph="nameRegPh"></div>
+<div class="frow"><input id="liPass" type="password" placeholder="Пароль" autocomplete="current-password" data-i18n-ph="passwordPh"></div>
+<div class="row" style="margin-top:12px">
+<button class="btn grow" type="submit" data-i18n="login">Войти</button>
+<button class="btn gray grow" type="button" onclick="uiReg()" data-i18n="register">Создать аккаунт</button>
+</div>
+</form>
+<div class="err" id="liErr"></div>
 </div>
 
 <!-- Основное приложение -->
 <div id="main" style="display:none">
-  <div class="top">
-    <button class="ic" onclick="toggleDrawer()">☰</button>
-    <span class="brand"><img src="logo.png?v=1" class="logo-img">WkoNtakt</span>
-    <div class="tt" id="topTitle" data-i18n="messages">Сообщения</div>
-  </div>
+<div class="top">
+<button class="ic" onclick="toggleDrawer()">☰</button>
+<span class="brand">WkoNtakt</span>
+<div class="tt" id="topTitle" data-i18n="messages">Сообщения</div>
+</div>
 
-  <div id="drawer">
-    <div class="uinfo">
-      <img class="av" id="dAv" style="cursor:pointer" onclick="show('profile')">
-      <div>
-        <div id="dName" style="font-weight:600"></div>
-        <div class="small" id="dUser"></div>
-      </div>
-    </div>
-    <div class="dn" onclick="show('messages')">💬 <span data-i18n="messages">Сообщения</span></div>
-    <div class="dn" onclick="show('news')">📰 <span data-i18n="news">Новости</span></div>
-    <div class="dn" onclick="show('channels')">📢 <span data-i18n="channels">Каналы</span></div>
-    <div class="dn" onclick="show('profile')">👤 <span data-i18n="myPage">Моя страница</span></div>
-    <div class="dn" onclick="show('about')">ℹ <span data-i18n="about">О нас</span></div>
-    <div class="dn" onclick="toggleLang()">🌐 <span data-i18n="language">Язык</span></div>
-    <div class="dn" onclick="settingsDialog()">⚙ <span data-i18n="menuSettings">Настройки</span></div>
-    <div class="dn" onclick="uiLogout()">🚪 <span data-i18n="menuLogout">Выйти</span></div>
-  </div>
+<div id="drawer">
+<div class="uinfo">
+<img class="av" id="dAv" style="cursor:pointer" onclick="show('profile')">
+<div>
+<div id="dName" style="font-weight:600"></div>
+<div class="small" id="dUser"></div>
+</div>
+</div>
+<div class="dn" onclick="show('messages')">💬 <span data-i18n="messages">Сообщения</span></div>
+<div class="dn" onclick="show('news')">📰 <span data-i18n="news">Новости</span></div>
+<div class="dn" onclick="show('channels')">📢 <span data-i18n="channels">Каналы</span></div>
+<div class="dn" onclick="show('profile')">👤 <span data-i18n="myPage">Моя страница</span></div>
+<div class="dn" onclick="show('about')">ℹ <span data-i18n="about">О нас</span></div>
+<div class="dn" onclick="toggleLang()">🌐 <span data-i18n="language">Язык</span></div>
+<div class="dn" onclick="settingsDialog()">⚙ <span data-i18n="menuSettings">Настройки</span></div>
+<div class="dn" onclick="uiLogout()">🚪 <span data-i18n="menuLogout">Выйти</span></div>
+</div>
 
-  <div class="sec active" id="secMessages">
-    <div class="card">
-      <div class="row">
-        <input id="etSearch" class="grow" placeholder="Ник пользователя, например ivan" data-i18n-ph="searchPh">
-        <button class="btn" onclick="startChat()" data-i18n="startChatBtn">Начать чат</button>
-        <button class="btn gray" onclick="createGroupDialog()" data-i18n="createGroup">＋ Группа</button>
-      </div>
-      <div class="err" id="chatErr"></div>
-    </div>
-    <div id="chatList"></div>
-  </div>
+<div class="sec active" id="secMessages">
+<div class="card">
+<div class="row">
+<input id="etSearch" class="grow" placeholder="Ник пользователя, например ivan" data-i18n-ph="searchPh">
+<button class="btn" onclick="startChat()" data-i18n="startChatBtn">Начать чат</button>
+<button class="btn gray" onclick="createGroupDialog()" data-i18n="createGroup">＋ Группа</button>
+</div>
+<div class="err" id="chatErr"></div>
+</div>
+<div id="chatList"></div>
+</div>
 
-  <div class="sec" id="secProfile">
-    <div class="card" id="profCard"></div>
-    <div class="card">
-      <textarea id="wallText" rows="2" placeholder="Что нового?" data-i18n-ph="wallPh"></textarea>
-      <div class="ahint" id="wallHint" style="display:none"></div>
-      <div class="row" style="margin-top:8px">
-        <button class="btn gray" onclick="attachMenu('wall')">📎</button>
-        <button class="btn grow" onclick="publishWallPost()" data-i18n="publish">Опубликовать</button>
-      </div>
-    </div>
-    <div id="myWall"></div>
-  </div>
+<div class="sec" id="secProfile">
+<div class="card" id="profCard"></div>
+<div class="card">
+<textarea id="wallText" rows="2" placeholder="Что нового?" data-i18n-ph="wallPh"></textarea>
+<div class="ahint" id="wallHint" style="display:none"></div>
+<div class="row" style="margin-top:8px">
+<button class="btn gray" onclick="attachMenu('wall')">📎</button>
+<button class="btn grow" onclick="publishWallPost()" data-i18n="publish">Опубликовать</button>
+</div>
+</div>
+<div id="myWall"></div>
+</div>
 
-  <div class="sec" id="secNews">
-    <div id="stories"></div>
-    <div id="feed"></div>
-  </div>
+<div class="sec" id="secNews">
+<div id="stories"></div>
+<div id="feed"></div>
+</div>
 
-  <div class="sec" id="secChannels"><div id="channelArea"></div></div>
-  <div class="sec" id="secUser"><div id="userArea"></div></div>
+<div class="sec" id="secChannels"><div id="channelArea"></div></div>
+<div class="sec" id="secUser"><div id="userArea"></div></div>
 
-  <div class="sec" id="secAbout">
-    <div class="card" style="text-align:center;padding:24px">
-      <div style="font-size:19px;font-weight:600">WkoNtakt.</div>
-      <div data-i18n="copyright">Wrisknuk Corporations · 2026 г.</div>
-      <div style="margin-top:12px" data-i18n="aboutBase">Соцсеть основана на исходном коде мессенджера «PIK»</div>
-      <div class="dark" style="margin-top:8px">
-        <span data-i18n="devPik">Разработчик «PIK»: Mikhan</span><br>
-        <span data-i18n="devSocial">Разработчик соцсети: Wrisknuk</span><br>
-        <span data-i18n="testers">Тестеры: Wrisknuk, Гусеница Фёдор</span>
-      </div>
-      <div class="dark" style="margin-top:12px" data-i18n="version">Версия: 3.0 web</div>
-    </div>
-  </div>
+<div class="sec" id="secAbout">
+<div class="card" style="text-align:center;padding:24px">
+<div style="font-size:19px;font-weight:600">WkoNtakt.</div>
+<div data-i18n="copyright">Wrisknuk Corporations · 2026 г.</div>
+<div style="margin-top:12px" data-i18n="aboutBase">Соцсеть основана на исходном коде мессенджера «PIK»</div>
+<div class="dark" style="margin-top:8px">
+<span data-i18n="devPik">Разработчик «PIK»: Mikhan</span><br>
+<span data-i18n="devSocial">Разработчик соцсети: Wrisknuk</span><br>
+<span data-i18n="testers">Тестеры: Wrisknuk, Гусеница Фёдор</span>
+</div>
+<div class="dark" style="margin-top:12px" data-i18n="version">Версия: 3.0 web</div>
+</div>
+</div>
 </div>
 
 <!-- Открытый чат -->
 <div class="msg" id="chatScreen">
-  <div class="top">
-    <button class="ic" onclick="closeChat()">←</button>
-    <img class="av" id="chatAv" style="width:34px;height:34px;cursor:pointer">
-    <div class="tt" id="chatTitle" style="cursor:pointer"></div>
-    <button class="ic" onclick="reloadChat()">⟳</button>
-  </div>
-  <div id="msgList"></div>
-  <div id="replyBar">
-    <span class="grow" id="replyText"></span>
-    <button class="dots" onclick="cancelBar()">✕</button>
-  </div>
-  <div class="ahint" id="chatHint" style="display:none"></div>
-  <div class="spn" id="stickPanel">
-    <div class="row" style="margin-bottom:6px">
-      <select id="packSel" class="grow" onchange="selPack(this.value)"></select>
-      <button class="btn gray" onclick="stickerPackMenu()" data-i18n="packs">Паки</button>
-    </div>
-    <div class="small" id="packLabel"></div>
-    <button class="btn gray" id="stInstall" style="display:none;margin:8px 0" onclick="installCurrentPublicPack()" data-i18n="installCopy">Установить копию</button>
-    <div class="sgrid" id="stGrid"></div>
-  </div>
-  <div class="comp">
-    <button class="btn gray" onclick="attachMenu('chat')">📎</button>
-    <input id="etMessage" placeholder="Сообщение…" data-i18n-ph="messagePh">
-    <button class="btn" onclick="doSend()">➤</button>
-  </div>
+<div class="top">
+<button class="ic" onclick="closeChat()">←</button>
+<img class="av" id="chatAv" style="width:34px;height:34px;cursor:pointer">
+<div class="tt" id="chatTitle" style="cursor:pointer"></div>
+<button class="ic" onclick="reloadChat()">⟳</button>
+</div>
+<div id="msgList"></div>
+<div id="replyBar">
+<span class="grow" id="replyText"></span>
+<button class="dots" onclick="cancelBar()">✕</button>
+</div>
+<div class="ahint" id="chatHint" style="display:none"></div>
+<div class="spn" id="stickPanel">
+<div class="row" style="margin-bottom:6px">
+<select id="packSel" class="grow" onchange="selPack(this.value)"></select>
+<button class="btn gray" onclick="stickerPackMenu()" data-i18n="packs">Паки</button>
+</div>
+<div class="small" id="packLabel"></div>
+<button class="btn gray" id="stInstall" style="display:none;margin:8px 0" onclick="installCurrentPublicPack()" data-i18n="installCopy">Установить копию</button>
+<div class="sgrid" id="stGrid"></div>
+</div>
+<div class="comp">
+<button class="btn gray" onclick="attachMenu('chat')">📎</button>
+<input id="etMessage" placeholder="Сообщение…" data-i18n-ph="messagePh">
+<button class="btn" onclick="doSend()">➤</button>
+</div>
 </div>
 
 <!-- Полноэкранный просмотр медиа -->
@@ -135,13 +211,13 @@
 
 <!-- Просмотр историй -->
 <div id="storyView">
-  <div class="top" style="background:#101418">
-    <span id="svCounter"></span>
-    <span class="grow"></span>
-    <button class="ic" onclick="hideStory()">✕</button>
-  </div>
-  <div class="sc" id="svBox" onclick="nextStory()"></div>
-  <div class="small" style="text-align:center;padding:8px" data-i18n="storyHint">Тап по экрану — следующая история</div>
+<div class="top" style="background:#101418">
+<span id="svCounter"></span>
+<span class="grow"></span>
+<button class="ic" onclick="hideStory()">✕</button>
+</div>
+<div class="sc" id="svBox" onclick="nextStory()"></div>
+<div class="small" style="text-align:center;padding:8px;color:#bbb" data-i18n="storyHint">Тап по экрану — следующая история</div>
 </div>
 
 <!-- Модальное окно -->
@@ -154,6 +230,7 @@
 <input type="file" id="videoPick" accept="video/*" style="display:none">
 <input type="file" id="stickerPick" accept="image/*" style="display:none">
 <script>
+
 'use strict';
 
 // ============================================================
@@ -279,7 +356,12 @@ const i18n = {
     group: 'Группа', membersLabel: 'Участники',
     leaveGroup: '🚪 Выйти из группы', leftGroup: 'Вы вышли из группы',
     circle: '⏺ Кружок', circleAttached: 'Кружок приложен',
-    circleHint: 'Идёт запись кружка… ещё раз 📎 — отправить (до 60 сек)'
+    circleHint: 'Идёт запись кружка… ещё раз 📎 — отправить (до 60 сек)',
+    deleteGroup: '🗑 Удалить группу',
+    delGroupConfirm: 'Удалить группу? Сообщения, аватарка и доступ у всех участников будут удалены безвозвратно.',
+    groupDeleted: 'Группа удалена',
+    onlyAdminCanDelete: 'Удалить группу может только создатель',
+    addSticker: '＋ Добавить стикер в пак'
   },
   en: {
     nickPh: 'Username', nameRegPh: 'Name (for sign-up)', passwordPh: 'Password',
@@ -380,7 +462,12 @@ const i18n = {
     group: 'Group', membersLabel: 'Members',
     leaveGroup: '🚪 Leave group', leftGroup: 'You left the group',
     circle: '⏺ Video circle', circleAttached: 'Circle attached',
-    circleHint: 'Recording circle… tap 📎 again to send (up to 60 sec)'
+    circleHint: 'Recording circle… tap 📎 again to send (up to 60 sec)',
+    deleteGroup: '🗑 Delete group',
+    delGroupConfirm: 'Delete this group? Messages, avatar and access for all members will be removed permanently.',
+    groupDeleted: 'Group deleted',
+    onlyAdminCanDelete: 'Only the creator can delete the group',
+    addSticker: '＋ Add sticker to pack'
   }
 };
 
@@ -407,6 +494,7 @@ function applyTranslations() {
   document.querySelectorAll('[data-i18n]').forEach(n => { n.textContent = t(n.dataset.i18n); });
   document.querySelectorAll('[data-i18n-ph]').forEach(n => { n.placeholder = t(n.dataset.i18nPh); });
 }
+
 // ============================================================
 // СОСТОЯНИЕ
 // ============================================================
@@ -491,7 +579,7 @@ function el(tag, className, html) {
 
 function toast(message) {
   const t2 = el('div', '', esc(message));
-  t2.style.cssText = 'position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#333;color:#fff;padding:8px 16px;border-radius:6px;z-index:99';
+  t2.style.cssText = 'position:fixed;bottom:70px;left:50%;transform:translateX(-50%);background:#333;color:#fff;padding:8px 16px;border-radius:6px;z-index:99';
   document.body.appendChild(t2);
   setTimeout(() => t2.remove(), 2600);
 }
@@ -874,6 +962,23 @@ function compressImage(file, maxDim, quality) {
   });
 }
 
+// Стикеры — PNG без фона, сжимаем в маленький квадрат
+function compressSticker(file) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      const scale = Math.min(1, 180 / Math.max(img.width, img.height));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+      resolve(canvas.toDataURL('image/png').split(',')[1]);
+    };
+    img.onerror = reject;
+    img.src = URL.createObjectURL(file);
+  });
+}
+
 function binaryToBlobUrl(b64, mime) {
   const s = cleanB64(b64);
   const bytes = new Uint8Array(s.length);
@@ -923,12 +1028,13 @@ async function uploadFile(b64) {
   const fileId = 'f' + Date.now() + '_' + Math.floor(Math.random() * 100000);
   const total = Math.ceil(b64.length / CHUNK_SIZE);
   for (let i = 0; i < total; i++) {
-    await fsSet('files/' + fileId + '/chunks/' + i, { data: b64.substr(i * CHUNK_SIZE, CHUNK_SIZE) });
+    await fsSet('files/' + fileId + '/chunks/' + i, { data: b64.substr(i * CHUNK_SIZE, CHUNK_SIZE), uid: me.uid });
   }
   await fsSet('files/' + fileId, {
     chunks: total,
     size: b64.length,
-    createdAt: Date.now()
+    createdAt: Date.now(),
+    uid: me.uid
   });
   return fileId;
 }
@@ -1238,12 +1344,14 @@ function openChat(chatId) {
     $('chatTitle').textContent = t('chat');
   }
 
-  // для группы: название, аватар и список участников из документа чата
+  // для группы: название, аватар, создатель и список участников из документа чата
   if (chatId.startsWith('gr_')) {
     fsGet('chats/' + chatId).then(f => {
       if ((f.type || '') !== 'group') return;
       currentChat.isGroup = true;
       currentChat.members = Object.keys(f.members || {});
+      currentChat.adminId = f.adminId || '';
+      currentChat.avatar = f.avatar || '';
       currentChat.title = f.title || t('group');
       $('chatTitle').textContent = currentChat.title;
       if (f.avatar) $('chatAv').src = base64ToDataUrl(f.avatar);
@@ -1646,6 +1754,7 @@ async function deleteMessage(m) {
     toast(t('errPrefix') + e.message);
   }
 }
+
 // ============================================================
 // ВЛОЖЕНИЯ И ОТПРАВКА
 // ============================================================
@@ -1751,7 +1860,7 @@ function pollDialog() {
     '<div class="frow"><textarea id="po" rows="4" placeholder="' + esc(t('pollOptionsPh')) + '"></textarea></div>';
   modal(t('poll'), box, [
     {
-      t: t('attachAction'), pri: true,
+      t: t('publish'), pri: true,
       cb: () => {
         const q = $('pq').value.trim();
         const opts = $('po').value.split('\n').map(s => s.trim()).filter(Boolean).slice(0, 6);
@@ -1885,7 +1994,9 @@ async function postChatMessage(data) {
       otherUid: isGroup ? '' : (currentChat.otherUid || ''),
       isGroup: isGroup,
       title: isGroup ? (currentChat.title || '') : me.name,
-      avatar: isGroup ? ($('chatAv').src || '') : me.avatar,
+      // компактный base64 из документа чата, а не раздутый dataURL из <img>.src:
+      // полный dataURL раздувал каждый чат-апдейт почти до лимита документа в 1 МБ
+      avatar: isGroup ? (currentChat.avatar || '') : me.avatar,
       lastText: preview, updatedAt: now
     })
   ];
@@ -1897,7 +2008,7 @@ async function postChatMessage(data) {
       otherUid: isGroup ? '' : me.uid,
       isGroup: isGroup,
       title: isGroup ? (currentChat.title || '') : me.name,
-      avatar: isGroup ? '' : me.avatar,
+      avatar: isGroup ? (currentChat.avatar || '') : me.avatar,
       lastText: (isGroup && fields.senderName ? fields.senderName + ': ' : '') + preview,
       updatedAt: now, unread: unread + 1
     }));
@@ -2253,6 +2364,7 @@ async function loadWall(uid, boxId) {
     }));
     await enrichPosts(posts);
     const box = $(boxId);
+    if (!box) return;
     clearNode(box);
     if (!posts.length) box.appendChild(el('div', 'card dark', t('noWall')));
     posts.forEach(p => box.appendChild(renderPostCard(p)));
@@ -2418,6 +2530,7 @@ async function publishWallPost() {
     toast(t('errPrefix') + e.message);
   }
 }
+
 // ============================================================
 // ГРУППЫ
 // ============================================================
@@ -2468,6 +2581,53 @@ function createGroupDialog() {
   ]);
 }
 
+// удаление группы целиком: доступно только создателю
+async function deleteGroup(chatId) {
+  const f = await fsGet('chats/' + chatId);
+  if ((f.type || '') !== 'group') throw new Error(t('group'));
+  if ((f.adminId || '') !== me.uid) throw new Error(t('onlyAdminCanDelete'));
+
+  // 1. аватарка, если она лежит чанком (обычные base64-строки — сами по себе, их удалять не надо)
+  await deleteMediaRef(f.avatar || '');
+
+  // 2. сообщения и их медиа: Firestore не умеет удалять пачкой — идём страницами
+  while (true) {
+    const docs = await fsList('chats/' + chatId + '/messages');
+    if (!docs.length) break;
+    for (let i = 0; i < docs.length; i += 50) {
+      const page = docs.slice(i, i + 50);
+      await Promise.all(page.map(d => fsDelete('chats/' + chatId + '/messages/' + d.id).catch(() => {})));
+      for (const d of page) {
+        const msg = d.fields;
+        deleteMediaRef(msg.voice);
+        deleteMediaRef(msg.audio);
+        deleteMediaRef(msg.video);
+        deleteMediaRef(msg.circle);
+        deleteMediaRef(msg.sticker);
+        (msg.images || []).forEach(ref => deleteMediaRef(ref));
+      }
+    }
+  }
+
+  // 3. опросы и реакции этого чата
+  for (const col of ['pollVotes', 'reactions']) {
+    try {
+      const docs = await fsQuery({ col: col, field: 'scopeId', val: chatId, limit: 500 });
+      for (let i = 0; i < docs.length; i += 50) {
+        await Promise.all(docs.slice(i, i + 50).map(d => fsDelete(col + '/' + d.id).catch(() => {})));
+      }
+    } catch (e) {}
+  }
+
+  // 4. userChats у всех участников — чат исчезнет из списков сам
+  const members = Object.keys(f.members || {});
+  await Promise.all(members.map(uid =>
+    fsDelete('userChats/' + uid + '/chats/' + chatId).catch(() => {})));
+
+  // 5. сам чат — последним
+  await fsDelete('chats/' + chatId);
+}
+
 async function groupInfoDialog() {
   const box = el('div');
   box.appendChild(el('div', 'small', t('membersLabel')));
@@ -2486,6 +2646,22 @@ async function groupInfoDialog() {
     box.appendChild(row);
   }
   const items = [];
+  if (currentChat.isGroup && currentChat.adminId === me.uid) {
+    items.push({
+      t: t('deleteGroup'),
+      cb: async () => {
+        if (!confirm(t('delGroupConfirm'))) return false;
+        try {
+          await deleteGroup(currentChat.id);
+          toast(t('groupDeleted'));
+          closeChat();
+        } catch (e) {
+          toast(t('errPrefix') + e.message);
+          return false;
+        }
+      }
+    });
+  }
   if (members.indexOf(me.uid) >= 0) {
     items.push({
       t: t('leaveGroup'),
@@ -2663,7 +2839,7 @@ function channelCreateDialog() {
           index[id] = true;
           await fsSet('userChannels/' + me.uid, index);
           if (handle) {
-            await fsSet('channelHandles/' + handle, { channelId: id });
+            await fsSet('channelHandles/' + handle, { channelId: id, uid: me.uid });
             await fsSet('channels/' + id, { handle: handle });
           }
           renderChannelList();
@@ -2711,7 +2887,7 @@ function channelSettingsDialog() {
                   Object.keys(await fsGet('channelHandles/' + handle)).length) {
                 throw new Error(t('handleTaken', { a: handle }));
               }
-              await fsSet('channelHandles/' + handle, { channelId: c.id });
+              await fsSet('channelHandles/' + handle, { channelId: c.id, uid: me.uid });
               await fsSet('channels/' + c.id, { handle: handle });
             }
           }
@@ -3010,497 +3186,61 @@ function editProfileDialog() {
         const name = $('epN').value.trim();
         const username = $('epU').value.trim().toLowerCase().replace(/^@/, '');
         if (!name) { toast(t('nameEmpty')); return false; }
-        try {
-          if (name.length > 64) throw new Error(t('nameTooLong'));
-          const changed = username !== me.username;
-          if (changed) {
-            if (!/^[a-z][a-z0-9_]{2,31}$/.test(username)) {
-              throw new Error(t('userRule'));
-            }
-            if (Object.keys(await fsGet('usernames/' + username)).length) throw new Error(t('usernameTaken', { a: username }));
-            if (Object.keys(await fsGet('channelHandles/' + username)).length) throw new Error(t('usernameTakenChan', { a: username }));
-          }
-          const upd = { name: name };
-          if (changed) upd.username = username;
-          await fsSet('users/' + me.uid, upd);
-          if (changed) {
-            await fsSet('usernames/' + username, { uid: me.uid });
-            if (me.username) fsDelete('usernames/' + me.username).catch(() => {});
-            me.username = username;
-          }
-          me.name = name;
-          userCache[me.uid] = null;
-          updateDrawerHeader();
-          renderMyProfile();
-        } catch (e) {
-          toast(t('errPrefix') + e.message);
-          return false;
+        if (name.length > 64) throw new Error(t('nameTooLong'));
+        const changed = username !== me.username;
+        if (changed) {
+          if (!/^[a-z][a-z0-9_]{2,31}$/.test(username)) throw new Error(t('userRule'));
+          const takenUser = await fsGet('usernames/' + username);
+          const takenChan = await fsGet('channelHandles/' + username);
+          if (Object.keys(takenUser).length) throw new Error(t('usernameTaken', { a: username }));
+          if (Object.keys(takenChan).length) throw new Error(t('usernameTakenChan', { a: username }));
         }
+        me.name = name;
+        if (changed) {
+          await fsDelete('usernames/' + me.username).catch(() => {});
+          me.username = username;
+          await fsSet('usernames/' + username, { uid: me.uid });
+        }
+        await fsSet('users/' + me.uid, { name: name, username: me.username });
+        userCache[me.uid] = null;
+        updateDrawerHeader();
+        toast(t('saved'));
+        renderMyProfile();
       }
     },
     { t: t('cancel') }
   ]);
 }
 
+// Чужая страница: профиль, кнопка «Написать» и стена пользователя
 async function openUserProfile(uid) {
-  if (!uid) return;
-  if (uid === me.uid) { show('profile'); return; }
-  show('user');
+  const u = await getUser(uid);
   const box = $('userArea');
   clearNode(box);
-  box.appendChild(el('div', 'card dark', t('loading')));
-  try {
-    const u = await getUser(uid);
-    const card = el('div', 'card');
-    const head = el('div', 'post-head');
-    const av = document.createElement('img');
-    av.className = 'pav';
-    av.style.width = '64px';
-    av.style.height = '64px';
-    if (u.avatar) av.src = base64ToDataUrl(u.avatar);
-    head.appendChild(av);
-    head.appendChild(el('div', 'grow',
-      '<div style="font-weight:600">' + esc(u.name) + '</div>' +
-      '<div class="dark small">@' + esc(u.username) + '</div>' +
-      '<div class="dark small">' + esc(u.status || '') + '</div>'
-    ));
-    card.appendChild(head);
-    const writeBtn = el('button', 'btn', t('writeBtn'));
-    writeBtn.onclick = () => startChat(u.username);
-    card.appendChild(writeBtn);
-    clearNode(box);
-    box.appendChild(card);
-    const wall = el('div');
-    wall.id = 'userWallBox';
-    box.appendChild(wall);
-    await loadWall(uid, 'userWallBox');
-  } catch (e) {
-    clearNode(box);
-    box.appendChild(el('div', 'card dark', t('errPrefix') + esc(e.message)));
+  const card = el('div', 'card');
+  const head = el('div', 'post-head');
+  const av = document.createElement('img');
+  av.className = 'pav';
+  av.style.width = '64px';
+  av.style.height = '64px';
+  if (u.avatar) av.src = base64ToDataUrl(u.avatar);
+  head.appendChild(av);
+  head.appendChild(el('div', 'grow',
+    '<div class="pname">' + esc(u.name) + '</div>' +
+    '<div class="dark small">@' + esc(u.username) + '</div>'
+  ));
+  card.appendChild(head);
+  if (u.status) card.appendChild(el('div', '', t('status') + ' ' + esc(u.status)));
+  if (uid !== me.uid) {
+    const btn = el('button', 'btn', t('writeBtn'));
+    btn.style.marginTop = '10px';
+    btn.onclick = () => startChat(u.username);
+    card.appendChild(btn);
   }
+  box.appendChild(card);
+  const wallDiv = el('div');
+  wallDiv.id = 'userWall';
+  box.appendChild(wallDiv);
+  show('user');
+  loadWall(uid, 'userWall');
 }
-
-// ============================================================
-// СТИКЕРЫ
-// ============================================================
-function toggleStickerPanel() {
-  const panel = $('stickPanel');
-  const open = panel.style.display === 'block';
-  panel.style.display = open ? 'none' : 'block';
-  if (!open) loadStickerPacks();
-}
-
-async function loadStickerPacks() {
-  if (stickerPacksLoaded) { renderStickerPanel(); return; }
-  $('packLabel').textContent = t('loadingPacks');
-  try {
-    const docs = await fsList('users/' + me.uid + '/stickerPacks');
-    stickerPacks = docs.map(d => ({
-      id: d.id,
-      ownerUid: me.uid,
-      name: d.fields.name || t('pack'),
-      isPublic: !!d.fields['public'],
-      ownerName: d.fields.ownerName || '',
-      stickers: (d.fields.stickers || []).filter(Boolean)
-    }));
-    stickerPacksLoaded = true;
-    if (!currentPackId && stickerPacks.length) currentPackId = stickerPacks[0].id;
-    renderStickerPanel();
-  } catch (e) {
-    $('packLabel').textContent = t('packsErrPrefix') + e.message;
-  }
-}
-
-function activePack() {
-  if (viewingPublicPack !== null) return publicPacks[viewingPublicPack] || null;
-  return stickerPacks.find(p => p.id === currentPackId) || null;
-}
-
-function renderStickerPanel() {
-  const sel = $('packSel');
-  clearNode(sel);
-  stickerPacks.forEach(p => {
-    const option = document.createElement('option');
-    option.value = p.id;
-    option.textContent = p.name + ' (' + p.stickers.length + ')' + (p.isPublic ? ' 🌐' : '');
-    if (p.id === currentPackId && viewingPublicPack === null) option.selected = true;
-    sel.appendChild(option);
-  });
-
-  const pack = activePack();
-  const installBtn = $('stInstall');
-  if (viewingPublicPack !== null) {
-    $('packLabel').textContent = pack
-      ? t('publicPackInfo', { a: pack.name, b: pack.ownerName || '?', c: pack.stickers.length })
-      : '';
-    installBtn.style.display = 'inline-block';
-  } else {
-    $('packLabel').textContent = pack
-      ? pack.name + ' (' + pack.stickers.length + '/' + MAX_STICKERS_PER_PACK + ')'
-      : t('noPacks');
-    installBtn.style.display = 'none';
-  }
-
-  const grid = $('stGrid');
-  clearNode(grid);
-  if (!pack) return;
-  pack.stickers.forEach(ref => {
-    const im = document.createElement('img');
-    im.className = 'sticker';
-    im.dataset.ref = ref;
-    im.onclick = () => sendSticker(ref);
-    grid.appendChild(im);
-  });
-  if (viewingPublicPack === null) {
-    const add = el('div', 'stadd', '＋');
-    add.onclick = addStickerToCurrentPack;
-    grid.appendChild(add);
-  }
-  hydrateImages(grid);
-}
-
-function selPack(id) {
-  currentPackId = id;
-  viewingPublicPack = null;
-  renderStickerPanel();
-}
-
-async function sendSticker(ref) {
-  if (!currentChat) return;
-  $('stickPanel').style.display = 'none';
-  try {
-    await postChatMessage({
-      text: '', images: [], thumb: '', voice: null, audio: null, audioName: '',
-      video: null, videoName: '', videoThumb: '',
-      circle: null, circleThumb: '',
-      sticker: ref, poll: null,
-      reply: messageBarMode === 'reply' ? replyTarget : null
-    });
-  } catch (e) {
-    toast(t('sendFailPrefix') + e.message);
-  }
-  cancelBar();
-}
-
-function addStickerToCurrentPack() {
-  if (viewingPublicPack !== null) return;
-  if (!currentPackId) { toast(t('pickPackFirst')); return; }
-  const input = $('stickerPick');
-  input.onchange = async () => {
-    if (!input.files[0]) return;
-    try {
-      const pack = stickerPacks.find(p => p.id === currentPackId);
-      if (pack.stickers.length >= MAX_STICKERS_PER_PACK) {
-        toast(t('packMax', { a: MAX_STICKERS_PER_PACK }));
-        return;
-      }
-      // стикер режем в PNG до 180 px — прозрачность сохраняется
-      const b64 = await new Promise((resolve, reject) => {
-        const img = new Image();
-        img.onload = () => {
-          const scale = Math.min(1, 180 / Math.max(img.width, img.height));
-          const canvas = document.createElement('canvas');
-          canvas.width = Math.round(img.width * scale);
-          canvas.height = Math.round(img.height * scale);
-          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-          resolve(canvas.toDataURL('image/png').split(',')[1]);
-        };
-        img.onerror = reject;
-        img.src = URL.createObjectURL(input.files[0]);
-      });
-      const list = pack.stickers.slice();
-      list.push(b64.length > CHUNK_THRESHOLD ? 'chunk:' + await uploadFile(b64) : b64);
-      await fsSet('users/' + me.uid + '/stickerPacks/' + currentPackId, {
-        stickers: list, updatedAt: Date.now()
-      });
-      pack.stickers = list;
-      renderStickerPanel();
-    } catch (e) {
-      toast(t('errPrefix') + e.message);
-    }
-    input.value = '';
-  };
-  input.click();
-}
-
-function stickerPackMenu() {
-  loadStickerPacks();
-  const items = [];
-  stickerPacks.forEach(p => {
-    items.push({
-      t: (p.id === currentPackId && viewingPublicPack === null ? '▸ ' : '  ') +
-         p.name + ' (' + p.stickers.length + ')' + (p.isPublic ? ' 🌐' : ''),
-      cb: () => { currentPackId = p.id; viewingPublicPack = null; renderStickerPanel(); }
-    });
-  });
-  items.push({
-    t: t('newPackBtn'),
-    cb: () => {
-      const box = el('div');
-      box.innerHTML = '<div class="frow"><input id="pkN" placeholder="' + esc(t('packNamePh')) + '"></div>';
-      modal(t('newPack'), box, [
-        {
-          t: t('create'), pri: true,
-          cb: async () => {
-            const name = $('pkN').value.trim() || t('pack');
-            try {
-              if (stickerPacks.length >= MAX_STICKER_PACKS) {
-                toast(t('maxPacks', { a: MAX_STICKER_PACKS }));
-                return false;
-              }
-              const id = await fsPost('users/' + me.uid + '/stickerPacks', {
-                name: name, stickers: [], 'public': false,
-                ownerId: me.uid, ownerName: me.name, updatedAt: Date.now()
-              });
-              stickerPacks.push({ id: id, ownerUid: me.uid, name: name, isPublic: false, ownerName: me.name, stickers: [] });
-              currentPackId = id;
-              viewingPublicPack = null;
-              renderStickerPanel();
-            } catch (e) { toast(t('errPrefix') + e.message); }
-          }
-        },
-        { t: t('cancel') }
-      ]);
-    }
-  });
-  if (currentPackId && viewingPublicPack === null) {
-    const pack = stickerPacks.find(p => p.id === currentPackId);
-    items.push({
-      t: t('deletePack'),
-      cb: () => {
-        if (!confirm(t('delPackConfirm', { a: pack.name }))) return;
-        pack.stickers.forEach(s => deleteMediaRef(s));
-        fsDelete('users/' + me.uid + '/stickerPacks/' + currentPackId).catch(() => {});
-        stickerPacks = stickerPacks.filter(p => p.id !== currentPackId);
-        currentPackId = stickerPacks.length ? stickerPacks[0].id : null;
-        renderStickerPanel();
-      }
-    });
-    items.push({
-      t: pack.isPublic ? t('unshare') : t('share'),
-      cb: () => {
-        fsSet('users/' + me.uid + '/stickerPacks/' + currentPackId, { 'public': !pack.isPublic })
-          .then(() => {
-            pack.isPublic = !pack.isPublic;
-            renderStickerPanel();
-            toast(pack.isPublic ? t('packPublic') : t('packHidden'));
-          })
-          .catch(e => toast(t('errPrefix') + e.message));
-      }
-    });
-  }
-  items.push({ t: t('viewPublic'), cb: () => loadPublicPacks() });
-  modal(t('packs'), null, items);
-}
-
-async function loadPublicPacks() {
-  try {
-    // group: true — всеDescendants по коллекции users/*/stickerPacks
-    const docs = await fsQuery({ col: 'stickerPacks', group: true, field: 'public', val: true, limit: 100 });
-    publicPacks = docs.map(doc => {
-      const after = doc.name.slice(doc.name.indexOf('/documents/') + '/documents/'.length);
-      const segments = after.split('/');
-      return {
-        id: doc.id,
-        ownerUid: segments[1] || '',
-        name: doc.fields.name || t('pack'),
-        isPublic: true,
-        ownerName: doc.fields.ownerName || '',
-        stickers: (doc.fields.stickers || []).filter(Boolean)
-      };
-    }).filter(p => p.ownerUid !== me.uid);
-    if (!publicPacks.length) { toast(t('noPublic')); return; }
-    modal(t('publicPacksTitle'), null, publicPacks.map((p, idx) => ({
-      t: p.name + ' ' + t('fromX', { a: p.ownerName || '?' }) + ' (' + p.stickers.length + ')',
-      cb: () => { viewingPublicPack = idx; renderStickerPanel(); }
-    })));
-  } catch (e) {
-    toast(t('errPrefix') + e.message);
-  }
-}
-
-async function installCurrentPublicPack() {
-  const src = viewingPublicPack !== null ? publicPacks[viewingPublicPack] : null;
-  if (!src) return;
-  toast(t('installing'));
-  try {
-    if (stickerPacks.length >= MAX_STICKER_PACKS) { toast(t('maxPacks', { a: MAX_STICKER_PACKS })); return; }
-    const newName = src.name + t('copySuffix');
-    const id = await fsPost('users/' + me.uid + '/stickerPacks', {
-      name: newName, stickers: [], 'public': false,
-      ownerId: me.uid, ownerName: me.name, updatedAt: Date.now()
-    });
-    const copied = [];
-    for (let i = 0; i < Math.min(src.stickers.length, MAX_STICKERS_PER_PACK); i++) {
-      try { copied.push(await resolveMedia(src.stickers[i])); } catch (e) {}
-    }
-    await fsSet('users/' + me.uid + '/stickerPacks/' + id, { stickers: copied, updatedAt: Date.now() });
-    stickerPacks.push({ id: id, ownerUid: me.uid, name: newName, isPublic: false, ownerName: me.name, stickers: copied });
-    stickerPacksLoaded = true;
-    currentPackId = id;
-    viewingPublicPack = null;
-    renderStickerPanel();
-    toast(t('packInstalled'));
-  } catch (e) {
-    toast(t('installFailPrefix') + e.message);
-  }
-}
-
-// ============================================================
-// МОДАЛЬНЫЕ ОКНА
-// ============================================================
-function modal(title, body, buttons) {
-  const overlay = $('modal');
-  const box = $('mbox');
-  clearNode(box);
-  if (title) box.appendChild(el('div', 'mt', esc(title)));
-  if (typeof body === 'string') box.appendChild(el('div', '', body));
-  else if (body) box.appendChild(body);
-  const row = el('div', 'mbs');
-  (buttons || [{ t: t('close') }]).forEach(btn => {
-    const b = document.createElement('button');
-    b.textContent = btn.t;
-    if (btn.pri) b.className = 'pri';
-    b.onclick = () => {
-      // cb вернул false — окно не закрываем (ошибка валидации)
-      if (btn.cb && btn.cb() === false) return;
-      hideModal();
-    };
-    row.appendChild(b);
-  });
-  box.appendChild(row);
-  overlay.style.display = 'flex';
-}
-
-function hideModal() {
-  $('modal').style.display = 'none';
-}
-
-// ============================================================
-// СОБЫТИЯ И НАСТРОЙКИ
-// ============================================================
-$('etMessage').addEventListener('keydown', e => {
-  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); doSend(); }
-});
-
-$('etSearch').addEventListener('keydown', e => {
-  if (e.key === 'Enter') startChat();
-});
-
-function getSettings() {
-  return {
-    theme: localStorage.getItem('wk_theme') || 'light',
-    msgFont: parseInt(localStorage.getItem('wk_msgFont') || '15', 10),
-    uiScale: parseInt(localStorage.getItem('wk_uiScale') || '100', 10)
-  };
-}
-
-function applySettings() {
-  const s = getSettings();
-  document.body.classList.toggle('dark', s.theme === 'dark');
-  document.documentElement.style.setProperty('--msg-font', s.msgFont + 'px');
-  document.body.style.fontSize = s.uiScale + '%';
-}
-
-function setSetting(key, val) {
-  localStorage.setItem(key, val);
-  applySettings();
-  if (typeof rerender === 'function' && rerender) rerender();
-}
-
-function pickChatWall() {
-  const inp = document.createElement('input');
-  inp.type = 'file';
-  inp.accept = 'image/*';
-  inp.onchange = () => {
-    const f = inp.files[0];
-    if (!f) return;
-    const img = new Image();
-    img.onload = () => {
-      const c = document.createElement('canvas');
-      const scale = Math.min(1, 640 / Math.max(img.width, img.height));
-      c.width = Math.round(img.width * scale);
-      c.height = Math.round(img.height * scale);
-      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-      try {
-        localStorage.setItem('wk_chatwall', c.toDataURL('image/jpeg', 0.55));
-        applyChatWallToOpen();
-        toast(t('wallSet'));
-      } catch (e) { toast(t('wallTooBig')); }
-    };
-    img.src = URL.createObjectURL(f);
-  };
-  inp.click();
-}
-
-function clearChatWall() {
-  localStorage.removeItem('wk_chatwall');
-  applyChatWallToOpen();
-  toast(t('wallCleared'));
-}
-
-function applyChatWallToOpen() {
-  const area = document.getElementById('msgList');
-  if (!area) return;
-  const url = localStorage.getItem('wk_chatwall');
-  area.style.backgroundImage = url ? 'url(' + url + ')' : '';
-  area.classList.toggle('wallpaper', !!url);
-}
-
-function settingsDialog() {
-  const s = getSettings();
-  const box = el('div');
-  box.innerHTML =
-    '<div class="frow"><label>' + esc(t('theme')) + '</label><br>' +
-    '<button class="btn gray" id="stTheme">' + esc(s.theme === 'dark' ? t('lightTheme') : t('darkTheme')) + '</button></div>' +
-    '<div class="frow"><label>' + esc(t('msgFont', { a: s.msgFont })) + '</label>' +
-    '<input type="range" id="stFont" min="12" max="26" step="1" value="' + s.msgFont + '"></div>' +
-    '<div class="frow"><label>' + esc(t('uiScale', { a: s.uiScale })) + '</label>' +
-    '<input type="range" id="stScale" min="80" max="140" step="5" value="' + s.uiScale + '"></div>' +
-    '<div class="frow"><label>' + esc(t('wallpaper')) + '</label><br>' +
-    '<button class="btn gray" onclick="pickChatWall()">' + esc(t('pickWall')) + '</button> ' +
-    '<button class="btn gray" onclick="clearChatWall()">' + esc(t('resetWall')) + '</button></div>' +
-    '<div class="frow"><label>' + esc(t('language')) + '</label><br>' +
-    '<select id="stLang">' +
-    '<option value="ru"' + (lang === 'ru' ? ' selected' : '') + '>' + esc(t('russian')) + '</option>' +
-    '<option value="en"' + (lang === 'en' ? ' selected' : '') + '>' + esc(t('english')) + '</option>' +
-    '</select></div>';
-  modal(t('settings'), box, [{ t: t('done') }]);
-  $('stTheme').onclick = () => {
-    const nt = document.body.classList.contains('dark') ? 'light' : 'dark';
-    setSetting('wk_theme', nt);
-    $('stTheme').textContent = nt === 'dark' ? t('lightTheme') : t('darkTheme');
-  };
-  $('stFont').oninput = (e) => {
-    setSetting('wk_msgFont', e.target.value);
-    e.target.parentElement.querySelector('label').innerHTML =
-      esc(t('msgFont', { a: e.target.value }));
-  };
-  $('stScale').oninput = (e) => {
-    setSetting('wk_uiScale', e.target.value);
-    e.target.parentElement.querySelector('label').innerHTML =
-      esc(t('uiScale', { a: e.target.value }));
-  };
-  $('stLang').onchange = (e) => setLang(e.target.value);
-}
-
-// ============================================================
-// СТАРТ
-// ============================================================
-applyTranslations();
-applySettings();
-
-(function autoLogin() {
-  const saved = localStorage.getItem('wk_auth');
-  if (!saved) return;
-  try {
-    savedCreds = JSON.parse(saved);
-    $('liErr').textContent = t('autoLoginText');
-    doLogin(savedCreds.u, savedCreds.p, false)
-      .then(enterApp)
-      .catch(() => { $('liErr').textContent = ''; });
-  } catch (e) {}
-})();
-</script>
-</body>
-</html>
