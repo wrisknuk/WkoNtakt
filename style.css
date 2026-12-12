@@ -415,6 +415,16 @@ img.circle {
   background: #dfe6ed;
 }
 
+/* Красная кнопка — удаление группы и другие необратимые действия */
+.btn.danger {
+  background: #e64646;
+  color: #ffffff;
+}
+
+.btn.danger:hover {
+  background: #eb5a5a;
+}
+
 .dark, .muted, .small {
   color: #939393;
   font-size: 12px;
@@ -429,6 +439,58 @@ img.circle {
   font-size: 12px;
   min-height: 16px;
   margin-top: 6px;
+}
+
+/* ===== Информация о группе: аватар и действия ===== */
+/* Крупный аватар группы в groupInfoDialog; кликабелен, если это админ */
+.gi-av {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #dfe3e8;
+  -webkit-flex: none;
+  flex: none;
+  margin-right: 10px;
+}
+
+/* Аватар, который можно менять: рамка плюс фотоаппарат в углу */
+.gi-av.editable {
+  cursor: pointer;
+  border: 1px dashed #5181b8;
+  position: relative;
+}
+
+.gi-av.editable::after {
+  content: '📷';
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  font-size: 13px;
+  line-height: 1;
+  background: #ffffff;
+  border: 1px solid #d3d9de;
+  border-radius: 50%;
+  padding: 2px;
+}
+
+.gi-actions {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-box-orient: vertical;
+  -webkit-flex-direction: column;
+  flex-direction: column;
+  margin-top: 10px;
+}
+
+.gi-actions .btn {
+  margin-bottom: 6px;
+  text-align: center;
+}
+
+.gi-actions .btn:last-child {
+  margin-bottom: 0;
 }
 
 /* ===== Реакции и опросы ===== */
@@ -765,6 +827,16 @@ img.circle {
   color: #ffffff;
 }
 
+/* Красная кнопка в модальном окне — «Удалить группу» */
+.mbs button.danger {
+  background: #e64646;
+  color: #ffffff;
+}
+
+.mbs button.danger:hover {
+  background: #eb5a5a;
+}
+
 /* ===== Тёмная тема (без CSS-переменных для старых устройств) ===== */
 body.dark {
   background: #141414;
@@ -835,6 +907,17 @@ body.dark .mbs button.pri {
   color: #ffffff;
 }
 
+body.dark .btn.danger,
+body.dark .mbs button.danger {
+  background: #a83232;
+  color: #ffffff;
+}
+
+body.dark .btn.danger:hover,
+body.dark .mbs button.danger:hover {
+  background: #b83a3a;
+}
+
 body.dark .bub {
   background: #2f3032;
   color: #e1e3e6;
@@ -854,4 +937,17 @@ body.dark .mbs,
 body.dark .ch-item,
 body.dark .unread-divider {
   border-color: #363738;
+}
+
+body.dark .gi-av {
+  background: #333436;
+}
+
+body.dark .gi-av.editable {
+  border-color: #71aaeb;
+}
+
+body.dark .gi-av.editable::after {
+  background: #2c2d2e;
+  border-color: #444546;
 }
