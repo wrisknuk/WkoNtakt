@@ -1,21 +1,34 @@
-/* ===== WkoNtakt 3.0 web — style.css (Аутентичный ВК 2016) ===== */
+/* ===== WkoNtakt 3.0 web — style.css (очищено и выровнено) ===== */
 
-/* ===== База ===== */
-* { box-sizing: border-box; }
-:root { --msg-font: 13px; }
-html { font-size: 13px; }
+/* ===== База (VK 2016) ===== */
+* {
+  -webkit-box-sizing: border-box;
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 13px;
+}
+
 body {
   margin: 0;
   padding-top: 42px;
-  font-family: -apple-system, BlinkMacSystemFont, Roboto, 'Open Sans', 'Helvetica Neue', sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, Roboto, 'Segoe UI', Arial, sans-serif;
   background: #edeef0;
-  color: #000;
+  color: #000000;
   font-size: 13px;
-  line-height: 1.38;
-  -webkit-font-smoothing: subpixel-antialiased;
+  line-height: 1.4;
 }
-a { color: #2a5885; text-decoration: none; }
-a:hover { text-decoration: underline; }
+
+a {
+  color: #2a5885;
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
 button {
   cursor: pointer;
   border: none;
@@ -24,24 +37,30 @@ button {
   font-family: inherit;
   font-size: 13px;
 }
+
 input, textarea, select {
   font-family: inherit;
   font-size: 13px;
-  padding: 6px 9px;
+  padding: 7px 9px;
   border: 1px solid #d3d9de;
   border-radius: 2px;
   outline: none;
   width: 100%;
-  background: #fff;
-  color: #000;
-  accent-color: #5181b8;
+  background: #ffffff;
+  color: #000000;
 }
-input:focus, textarea:focus, select:focus {
-  border-color: #4a76a8;
-}
-input[type=range] { width: 100%; padding: 0; border: none; }
 
-/* ===== Шапка (строго ВК 2016 #4a76a8) ===== */
+input:focus, textarea:focus, select:focus {
+  border-color: #5181b8;
+}
+
+input[type=range] {
+  width: 100%;
+  padding: 0;
+  border: none;
+}
+
+/* ===== Верхняя шапка (#4a76a8) ===== */
 .top {
   position: fixed;
   top: 0;
@@ -51,245 +70,377 @@ input[type=range] { width: 100%; padding: 0; border: none; }
   z-index: 20;
   background: #4a76a8;
   border-bottom: 1px solid #4872a3;
-  color: #fff;
+  color: #ffffff;
+  display: -webkit-box;
+  display: -webkit-flex;
   display: flex;
+  -webkit-box-align: center;
+  -webkit-align-items: center;
   align-items: center;
   padding: 0 12px;
 }
+
 .top .ic {
-  color: #fff;
-  font-size: 17px;
-  padding: 0 10px;
-  height: 42px;
-  line-height: 42px;
-  margin-right: 4px;
+  color: #ffffff;
+  font-size: 18px;
+  padding: 4px 8px;
+  margin-right: 6px;
+  border-radius: 2px;
 }
-.top .ic:last-child { margin-right: 0; margin-left: 4px; }
+
+.top .ic:last-child {
+  margin-right: 0;
+  margin-left: 6px;
+}
+
 .top .tt {
+  -webkit-box-flex: 1;
+  -webkit-flex: 1;
   flex: 1;
   font-weight: 700;
   font-size: 14px;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-  margin-left: 4px;
-  padding: 0 6px;
-  height: 42px;
-  line-height: 42px;
+  margin-left: 6px;
+  padding: 4px 6px;
+  border-radius: 2px;
 }
-.top .ic:hover, .top .tt:hover { background: #3d6898; }
-.brand { display: inline-block; font-weight: 700; font-size: 15px; letter-spacing: -0.2px; }
+
+.top .ic:hover, .top .tt:hover {
+  background: rgba(0, 0, 0, 0.12);
+}
+
+.brand {
+  display: inline-block;
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 0;
+}
+
 .logo-img {
   width: 22px;
   height: 22px;
   border-radius: 2px;
   object-fit: cover;
   vertical-align: middle;
-  margin-right: 7px;
+  margin-right: 6px;
 }
 
-/* ===== Боковое меню (в стиле левой колонки ВК 2016) ===== */
+/* ===== Боковое меню (Drawer) ===== */
 #drawer {
   position: fixed;
   top: 0;
   left: -250px;
-  width: 230px;
+  width: 240px;
   height: 100%;
-  background: #edeef0;
+  background: #ffffff;
   border-right: 1px solid #d3d9de;
   z-index: 30;
-  transition: left 0.18s ease-out;
-}
-#drawer.open { left: 0; }
-#drawer .uinfo {
-  padding: 10px 12px;
-  background: #4a76a8;
-  color: #fff;
-  margin-bottom: 6px;
-  display: flex;
-  align-items: center;
-  height: 56px;
-}
-#drawer .uinfo .av {
-  width: 36px;
-  height: 36px;
-  margin-right: 10px;
-  border: none;
-}
-#drawer .dn {
-  padding: 0 12px;
-  height: 30px;
-  line-height: 30px;
-  color: #285473;
-  cursor: pointer;
-  font-size: 13px;
-  margin: 1px 6px;
-  border-radius: 2px;
-}
-#drawer .dn:hover {
-  background: #e1e5eb;
-  text-decoration: none;
+  -webkit-transition: left 0.2s;
+  transition: left 0.2s;
 }
 
-/* ===== Сетка и карточки (белые плашки с обводкой 1px) ===== */
-.sec { display: none; padding: 12px; max-width: 680px; margin: 0 auto; }
-.sec.active { display: block; }
+#drawer.open {
+  left: 0;
+}
+
+#drawer .uinfo {
+  padding: 12px 14px;
+  background: #4a76a8;
+  color: #ffffff;
+  margin-bottom: 6px;
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-box-align: center;
+  -webkit-align-items: center;
+  align-items: center;
+}
+
+#drawer .uinfo .av {
+  margin-right: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+#drawer .dn {
+  padding: 9px 14px;
+  color: #2a5885;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+#drawer .dn:hover {
+  background: #e1e5eb;
+}
+
+/* ===== Сетка и карточки ===== */
+.sec {
+  display: none;
+  padding: 12px;
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.sec.active {
+  display: block;
+}
+
 .card {
-  background: #fff;
-  border: 1px solid #e3e4e8;
+  background: #ffffff;
   border-radius: 2px;
+  border: 1px solid #d3d9de;
   padding: 12px 15px;
   margin-bottom: 12px;
 }
-.row { display: flex; align-items: center; }
-.row > * { margin-right: 8px; }
-.row > *:last-child { margin-right: 0; }
-.grow { flex: 1; min-width: 0; }
-.frow { margin-bottom: 10px; }
 
-/* ===== Аватары и посты на стене ===== */
+.row {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-box-align: center;
+  -webkit-align-items: center;
+  align-items: center;
+}
+
+.row > * {
+  margin-right: 8px;
+}
+
+.row > *:last-child {
+  margin-right: 0;
+}
+
+.grow {
+  -webkit-box-flex: 1;
+  -webkit-flex: 1;
+  flex: 1;
+  min-width: 0;
+}
+
+.frow {
+  margin-bottom: 10px;
+}
+
+/* ===== Аватары и посты ===== */
 .av, .pav {
   width: 40px;
   height: 40px;
   border-radius: 50%;
   object-fit: cover;
-  background: #e5ebf1;
+  background: #5181b8;
+  -webkit-flex: none;
   flex: none;
 }
-.pav { cursor: pointer; }
+
+.pav {
+  background: #dfe3e8;
+  cursor: pointer;
+}
+
 .pname {
   color: #2a5885;
   font-weight: 700;
   font-size: 13px;
   cursor: pointer;
-  line-height: 1.25;
 }
-.pname:hover { text-decoration: underline; }
-.post-head { display: flex; align-items: center; margin-bottom: 8px; }
-.post-head .pav { margin-right: 10px; }
-.ptime { color: #939393; font-size: 12px; margin-top: 1px; }
+
+.pname:hover {
+  text-decoration: underline;
+}
+
+.post-head {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-box-align: center;
+  -webkit-align-items: center;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.post-head .pav {
+  margin-right: 10px;
+}
+
+.ptime {
+  color: #939393;
+  font-size: 12px;
+}
+
 .pimg {
   max-width: 100%;
-  margin: 8px 0 4px 0;
+  border-radius: 2px;
+  margin: 6px 0;
   cursor: pointer;
-  max-height: 380px;
+  max-height: 360px;
   object-fit: cover;
   display: block;
 }
 
-/* ===== Кнопки (плоские кнопки ВК 2016 с border-radius: 2px) ===== */
+/* ===== Кнопки и цвета текста ===== */
 .btn {
   background: #5181b8;
-  color: #fff;
-  padding: 7px 16px;
-  font-weight: 400;
-  font-size: 12.5px;
+  color: #ffffff;
   border-radius: 2px;
-  line-height: 1.2;
+  padding: 7px 14px;
+  font-weight: 500;
+  font-size: 13px;
 }
-.btn:hover { background: #5b88bd; }
-.btn:active { background: #4872a3; }
-.btn.gray { background: #e5ebf1; color: #55677d; }
-.btn.gray:hover { background: #dfe6ed; }
-.btn.gray:active { background: #dae2ea; }
-.dark, .muted, .small { color: #939393; font-size: 12px; }
-.blue { color: #2a5885; }
-.err { color: #c33; font-size: 12px; min-height: 16px; margin-top: 6px; }
 
-/* ===== Реакции (лайки) и опросы ===== */
+.btn:hover {
+  background: #5b88bd;
+}
+
+.btn.gray {
+  background: #e5ebf1;
+  color: #55677d;
+}
+
+.btn.gray:hover {
+  background: #dfe6ed;
+}
+
+.dark, .muted, .small, .meta {
+  color: #939393;
+  font-size: 12px;
+}
+
+.blue {
+  color: #2a5885;
+}
+
+.err {
+  color: #c33;
+  font-size: 12px;
+  min-height: 16px;
+  margin-top: 6px;
+}
+
+/* ===== Реакции и опросы ===== */
 .react {
-  margin-top: 10px;
-  padding-top: 8px;
+  margin-top: 8px;
+  padding-top: 6px;
   border-top: 1px solid #e7e8ec;
 }
+
 .react button {
-  background: transparent;
-  color: #2a5885;
-  padding: 4px 8px;
-  font-size: 12.5px;
-  font-weight: 500;
-  margin-right: 4px;
-  margin-bottom: 2px;
-  display: inline-block;
+  background: #f0f2f5;
+  color: #55677d;
   border-radius: 2px;
+  padding: 4px 9px;
+  font-size: 12px;
+  margin-right: 6px;
+  margin-bottom: 4px;
+  display: inline-block;
 }
-.react button:hover { background: #f0f2f5; }
-.react button.mine {
+
+.react button:hover {
   background: #e5ebf1;
-  color: #2a5885;
-  border: none;
 }
+
+.react button.mine {
+  background: #d9e7f7;
+  color: #2a5885;
+  border: 1px solid #a9c6e4;
+}
+
 .poll-opt {
   display: block;
   width: 100%;
   text-align: left;
   background: #f0f2f5;
   color: #2a5885;
-  padding: 7px 10px;
-  margin: 4px 0;
-  font-size: 12.5px;
   border-radius: 2px;
-}
-.poll-opt:hover { background: #e5ebf1; }
-.poll-opt.mine {
-  background: #dfe6ed;
-  border: none;
-  font-weight: 700;
-  color: #2a5885;
+  padding: 8px 10px;
+  margin: 4px 0;
+  font-size: 13px;
 }
 
-/* ===== Истории ===== */
+.poll-opt:hover {
+  background: #e5ebf1;
+}
+
+.poll-opt.mine {
+  background: #d9e7f7;
+  border: 1px solid #a9c6e4;
+  font-weight: 600;
+}
+
+/* ===== Истории (Stories) ===== */
 #stories {
   white-space: nowrap;
   overflow-x: auto;
   padding: 10px 12px;
-  background: #fff;
-  border: 1px solid #e3e4e8;
+  background: #ffffff;
   border-radius: 2px;
+  border: 1px solid #d3d9de;
   margin-bottom: 12px;
 }
+
 .storyc {
-  width: 52px;
-  height: 52px;
+  width: 54px;
+  height: 54px;
   border-radius: 50%;
   object-fit: cover;
   cursor: pointer;
-  border: 2px solid #d3d9de;
+  border: 2px solid #c4c8cc;
   padding: 1px;
   display: inline-block;
   margin-right: 10px;
   vertical-align: middle;
 }
-.storyc.unv { border-color: #5181b8; }
+
+.storyc.unv {
+  border-color: #5181b8;
+}
 
 /* ===== Список диалогов и каналов ===== */
 .ch-item {
+  display: -webkit-box;
+  display: -webkit-flex;
   display: flex;
-  padding: 9px 12px;
-  background: #fff;
+  padding: 10px 12px;
+  background: #ffffff;
   border-bottom: 1px solid #e7e8ec;
   cursor: pointer;
+  -webkit-box-align: center;
+  -webkit-align-items: center;
   align-items: center;
 }
-.ch-item .av { width: 46px; height: 46px; margin-right: 11px; }
-.ch-item:hover { background: #f5f7fa; }
+
+.ch-item .av {
+  margin-right: 10px;
+}
+
+.ch-item:hover {
+  background: #f5f6f8;
+}
+
 .badge {
   background: #5181b8;
-  color: #fff;
+  color: #ffffff;
   font-size: 11px;
   font-weight: 700;
-  min-width: 19px;
-  height: 19px;
-  border-radius: 10px;
+  min-width: 18px;
+  height: 18px;
+  border-radius: 2px;
+  display: -webkit-box;
+  display: -webkit-flex;
   display: flex;
+  -webkit-box-align: center;
+  -webkit-align-items: center;
   align-items: center;
+  -webkit-box-pack: center;
+  -webkit-justify-content: center;
   justify-content: center;
-  padding: 0 6px;
+  padding: 0 5px;
+  -webkit-flex: none;
   flex: none;
   margin-left: 8px;
 }
 
-/* ===== Чат (без современных пузырей — аутентичные строки ВК 2016) ===== */
+/* ===== Окно сообщений (Чат) ===== */
 .msg {
   display: none;
   position: fixed;
@@ -299,177 +450,225 @@ input[type=range] { width: 100%; padding: 0; border: none; }
   left: 0;
   background: #edeef0;
   z-index: 40;
+  -webkit-box-orient: vertical;
+  -webkit-flex-direction: column;
   flex-direction: column;
   padding-top: 42px;
 }
-.msg.open { display: flex; }
+
+.msg.open {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+}
+
 #msgList {
+  -webkit-box-flex: 1;
+  -webkit-flex: 1;
   flex: 1;
   overflow-y: auto;
-  background: #fff;
-  padding: 8px 0;
+  background: #ffffff;
+  padding: 10px 12px;
 }
+
 #msgList.wallpaper {
   background-size: cover;
   background-position: center;
   background-attachment: fixed;
 }
+
 .mrow {
+  display: -webkit-box;
+  display: -webkit-flex;
   display: flex;
-  padding: 6px 14px;
-  margin-bottom: 0;
+  margin-bottom: 10px;
+  -webkit-box-align: start;
+  -webkit-align-items: flex-start;
   align-items: flex-start;
 }
-.mrow:hover {
-  background: #f5f7fa;
-}
+
 .mrow .av {
   width: 36px;
   height: 36px;
   margin-right: 10px;
-  margin-top: 2px;
 }
-/* В ВК 2016 свои и чужие сообщения шли единым списком слева направо */
+
 .mrow.mine {
-  justify-content: flex-start;
+  -webkit-box-pack: end;
+  -webkit-justify-content: flex-end;
+  justify-content: flex-end;
 }
+
 .bub {
-  max-width: 100%;
-  flex: 1;
-  min-width: 0;
-  background: transparent;
-  padding: 0;
-  font-size: var(--msg-font);
-  color: #000;
-  line-height: 1.4;
+  max-width: 80%;
+  background: #f0f2f5;
+  border-radius: 4px;
+  padding: 8px 12px;
+  font-size: var(--msg-font, 13px);
+  color: #000000;
 }
+
 .mrow.mine .bub {
-  background: transparent;
+  background: #d9e7f7;
 }
-/* Если включены обои в чате, добавляем лёгкую подложку, чтобы текст читался */
-#msgList.wallpaper .mrow {
-  background: rgba(255, 255, 255, 0.88);
-  border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+
+.meta {
+  font-size: 11px;
+  color: #939393;
+  margin-bottom: 3px;
 }
-.mname {
+
+.quote {
+  background: rgba(81, 129, 184, 0.1);
+  border-left: 2px solid #4a76a8;
+  padding: 4px 8px;
   font-size: 12px;
   color: #2a5885;
-  font-weight: 700;
-  margin-bottom: 2px;
+  margin-bottom: 5px;
 }
-.quote {
-  background: transparent;
-  border-left: 2px solid #dee4e8;
-  padding: 2px 0 2px 8px;
-  font-size: 12.5px;
-  color: #656565;
-  margin: 4px 0;
-}
+
 .sticker {
-  width: 128px;
-  height: 128px;
+  width: 120px;
+  height: 120px;
   object-fit: contain;
   cursor: pointer;
-  margin-top: 2px;
 }
+
 img.circle {
-  width: 150px;
-  height: 150px;
+  width: 160px;
+  height: 160px;
   border-radius: 50%;
   object-fit: cover;
   cursor: pointer;
-  background: #000;
+  background: #000000;
   display: block;
   margin: 4px 0;
 }
+
 .unread-divider {
   text-align: center;
-  color: #656565;
-  background: #f0f2f5;
+  color: #828a99;
   font-size: 12px;
   border-top: 1px solid #e7e8ec;
-  border-bottom: 1px solid #e7e8ec;
-  margin: 6px 0;
-  padding: 5px 0;
+  margin: 12px 0 8px 0;
+  padding-top: 6px;
 }
 
 /* ===== Панель ввода и стикеры ===== */
 .comp {
+  display: -webkit-box;
+  display: -webkit-flex;
   display: flex;
-  padding: 9px 12px;
+  padding: 8px 10px;
   background: #fafbfc;
   border-top: 1px solid #d3d9de;
-  align-items: center;
 }
-.comp > * { margin-right: 8px; }
-.comp > *:last-child { margin-right: 0; }
-#etMessage { width: auto; flex: 1; min-width: 0; }
+
+.comp > * {
+  margin-right: 8px;
+}
+
+.comp > *:last-child {
+  margin-right: 0;
+}
+
+#etMessage {
+  width: auto;
+  -webkit-box-flex: 1;
+  -webkit-flex: 1;
+  flex: 1;
+  min-width: 0;
+}
+
 .ahint {
-  padding: 6px 14px;
+  padding: 6px 12px;
   font-size: 12px;
-  color: #656565;
+  color: #2a5885;
   background: #fafbfc;
   border-top: 1px solid #e7e8ec;
 }
+
 #replyBar {
   display: none;
+  -webkit-box-align: center;
+  -webkit-align-items: center;
   align-items: center;
-  padding: 6px 14px;
-  background: #f0f2f5;
+  padding: 6px 12px;
+  background: #eef1f5;
   border-top: 1px solid #d3d9de;
   font-size: 12px;
   color: #2a5885;
 }
-.dots { color: #939393; font-size: 15px; padding: 4px; }
+
+.dots {
+  color: #939393;
+  font-size: 15px;
+  padding: 4px;
+}
+
 .spn {
   display: none;
-  background: #fff;
+  background: #ffffff;
   border-top: 1px solid #d3d9de;
-  padding: 8px 10px;
+  padding: 10px;
 }
-.sgrid { max-height: 210px; overflow-y: auto; }
+
+.sgrid {
+  max-height: 210px;
+  overflow-y: auto;
+}
+
 .sgrid img {
-  width: 64px;
-  height: 64px;
+  width: 68px;
+  height: 68px;
   object-fit: contain;
   cursor: pointer;
-  background: transparent;
-  padding: 4px;
-  margin: 2px;
+  background: #f5f6f8;
   border-radius: 2px;
+  padding: 4px;
+  margin: 3px;
   display: inline-block;
   vertical-align: top;
 }
-.sgrid img:hover { background: #f0f2f5; }
+
 .stadd {
-  width: 64px;
-  height: 64px;
-  line-height: 64px;
+  width: 68px;
+  height: 68px;
+  line-height: 68px;
   text-align: center;
   background: #f0f2f5;
   border-radius: 2px;
   cursor: pointer;
   color: #5181b8;
   font-size: 22px;
-  margin: 2px;
+  margin: 3px;
   display: inline-block;
   vertical-align: top;
 }
 
-/* ===== Просмотрщики и модальные окна (синяя шапка модалки как в ВК 2016) ===== */
+/* ===== Просмотрщики и модальные окна ===== */
 #overlay {
   position: fixed;
   top: 0;
   right: 0;
   bottom: 0;
   left: 0;
-  background: rgba(0, 0, 0, 0.8);
+  background: rgba(0, 0, 0, 0.85);
   z-index: 60;
   display: none;
+  -webkit-box-align: center;
+  -webkit-align-items: center;
   align-items: center;
+  -webkit-box-pack: center;
+  -webkit-justify-content: center;
   justify-content: center;
 }
-#overlay img, #overlay video { max-width: 96%; max-height: 92%; }
+
+#overlay img, #overlay video {
+  max-width: 96%;
+  max-height: 92%;
+}
+
 #storyView {
   position: fixed;
   top: 0;
@@ -479,18 +678,34 @@ img.circle {
   background: #141414;
   z-index: 65;
   display: none;
+  -webkit-box-orient: vertical;
+  -webkit-flex-direction: column;
   flex-direction: column;
-  color: #fff;
+  color: #ffffff;
   padding-top: 42px;
 }
+
 #storyView .sc {
+  -webkit-box-flex: 1;
+  -webkit-flex: 1;
   flex: 1;
+  display: -webkit-box;
+  display: -webkit-flex;
   display: flex;
+  -webkit-box-align: center;
+  -webkit-align-items: center;
   align-items: center;
+  -webkit-box-pack: center;
+  -webkit-justify-content: center;
   justify-content: center;
   cursor: pointer;
 }
-#storyView video, #storyView img { max-width: 100%; max-height: 80%; }
+
+#storyView video, #storyView img {
+  max-width: 100%;
+  max-height: 80%;
+}
+
 #modal {
   position: fixed;
   top: 0;
@@ -500,124 +715,143 @@ img.circle {
   background: rgba(0, 0, 0, 0.5);
   z-index: 70;
   display: none;
+  -webkit-box-align: center;
+  -webkit-align-items: center;
   align-items: center;
+  -webkit-box-pack: center;
+  -webkit-justify-content: center;
   justify-content: center;
   padding: 14px;
 }
+
 .mbox {
-  background: #fff;
-  border: none;
+  background: #ffffff;
   border-radius: 2px;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
-  padding: 0;
+  border: 1px solid #d3d9de;
+  padding: 16px;
   max-width: 450px;
   width: 100%;
   max-height: 90%;
   overflow-y: auto;
 }
+
 .mt {
-  font-weight: 500;
-  margin-bottom: 0;
+  font-weight: 700;
+  margin-bottom: 10px;
   font-size: 14px;
-  background: #5181b8;
-  color: #fff;
-  border-bottom: none;
-  padding: 12px 16px;
+  color: #2a5885;
+  border-bottom: 1px solid #e7e8ec;
+  padding-bottom: 8px;
 }
-.mbox > div:not(.mt):not(.mbs),
-.mbox > p,
-.mbox > input,
-.mbox > textarea,
-.mbox > select {
-  margin-left: 16px;
-  margin-right: 16px;
-}
-/* Прямым полям внутри модалки отступы учитываются в ширине — иначе вылезают за край */
-.mbox > input,
-.mbox > textarea,
-.mbox > select {
-  width: calc(100% - 32px);
-  margin-top: 12px;
-}
+
 .mbs {
   text-align: right;
-  margin-top: 14px;
-  padding: 10px 16px;
-  background: #fafbfc;
+  margin-top: 12px;
+  padding-top: 8px;
   border-top: 1px solid #e7e8ec;
 }
+
 .mbs button {
+  border-radius: 2px;
   padding: 7px 14px;
   background: #e5ebf1;
   color: #55677d;
-  border-radius: 2px;
   margin-left: 8px;
+  margin-bottom: 4px;
 }
-button.pri, .mbs button.pri { background: #5181b8; color: #fff; }
-button.pri:hover, .mbs button.pri:hover { background: #5b88bd; }
 
-/* ===== Тёмная тема ===== */
-body.dark { background: #141414; color: #e1e3e6; }
-body.dark .top, body.dark #drawer .uinfo, body.dark .mt {
-  background: #2c2d2e;
-  border-bottom-color: #3a3b3c;
+.mbs button.pri {
+  background: #5181b8;
+  color: #ffffff;
+}
+
+/* ===== Тёмная тема (без CSS-переменных для старых устройств) ===== */
+body.dark {
+  background: #141414;
   color: #e1e3e6;
 }
-body.dark .top .ic:hover, body.dark .top .tt:hover { background: #3a3b3c; }
-body.dark #drawer { background: #141414; border-color: #2c2d2e; }
-body.dark .card, body.dark .mbox, body.dark #stories, body.dark .spn, body.dark .ch-item, body.dark #msgList {
+
+body.dark .top,
+body.dark #drawer .uinfo {
+  background: #2c2d2e;
+  border-bottom-color: #3a3b3c;
+}
+
+body.dark .card,
+body.dark .mbox,
+body.dark #stories,
+body.dark .spn,
+body.dark #drawer,
+body.dark .ch-item,
+body.dark #msgList {
   background: #222224;
   border-color: #363738;
   color: #e1e3e6;
 }
-body.dark .msg { background: #19191a; }
-body.dark .comp, body.dark .ahint, body.dark #replyBar, body.dark .mbs {
+
+body.dark .comp,
+body.dark .ahint,
+body.dark #replyBar {
   background: #2a2a2d;
   border-color: #363738;
   color: #e1e3e6;
 }
-body.dark input, body.dark textarea, body.dark select {
+
+body.dark input,
+body.dark textarea,
+body.dark select {
   background: #2c2d2e;
   border-color: #444546;
   color: #e1e3e6;
 }
-body.dark a, body.dark .pname, body.dark .blue, body.dark #drawer .dn, body.dark .mname {
+
+body.dark a,
+body.dark .pname,
+body.dark .blue,
+body.dark .mt,
+body.dark #drawer .dn,
+body.dark .ahint {
   color: #71aaeb;
 }
-body.dark #drawer .dn:hover, body.dark .ch-item:hover, body.dark .mrow:hover {
+
+body.dark #drawer .dn:hover,
+body.dark .ch-item:hover {
   background: #2f3032;
 }
-body.dark .btn.gray, body.dark .mbs button, body.dark .react button:hover, body.dark .poll-opt, body.dark .stadd {
+
+body.dark .btn.gray,
+body.dark .mbs button,
+body.dark .react button,
+body.dark .poll-opt,
+body.dark .stadd,
+body.dark .sgrid img {
   background: #333436;
   color: #e1e3e6;
 }
-body.dark .poll-opt:hover, body.dark .sgrid img:hover { background: #3a3b3c; }
-body.dark .poll-opt.mine { color: #fff; }
-body.dark button.pri, body.dark .mbs button.pri, body.dark .btn {
-  background: #4a76a8;
-  color: #fff;
+
+body.dark .btn.pri,
+body.dark .mbs button.pri {
+  background: #5181b8;
+  color: #ffffff;
 }
-body.dark .bub { color: #e1e3e6; }
-body.dark .react button.mine, body.dark .poll-opt.mine {
+
+body.dark .bub {
+  background: #2f3032;
+  color: #e1e3e6;
+}
+
+body.dark .mrow.mine .bub,
+body.dark .react button.mine,
+body.dark .poll-opt.mine {
   background: #35475c;
-  color: #fff;
+  border-color: #4a6b91;
+  color: #ffffff;
 }
-body.dark .quote {
-  border-color: #4a76a8;
-  color: #99a2ad;
-}
-body.dark .pav { background: #363738; }
-body.dark .react, body.dark .mbs, body.dark .ch-item, body.dark .unread-divider {
+
+body.dark .react,
+body.dark .mt,
+body.dark .mbs,
+body.dark .ch-item,
+body.dark .unread-divider {
   border-color: #363738;
-}
-body.dark .unread-divider { background: #2a2a2d; color: #99a2ad; }
-body.dark .storyc { border-color: #444546; }
-body.dark .ptime, body.dark .muted, body.dark .dark, body.dark .small, body.dark .dots {
-  color: #99a2ad;
-}
-body.dark .err { color: #e57373; }
-/* В тёмной теме с обоями подложка тёмная, иначе строки были бы белыми пятнами */
-body.dark #msgList.wallpaper .mrow {
-  background: rgba(20, 20, 20, 0.72);
-  border-bottom-color: rgba(255, 255, 255, 0.06);
 }
