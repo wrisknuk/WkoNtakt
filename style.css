@@ -1,4 +1,4 @@
-/* ===== WkoNtakt 3.0 web — style.css (очищено и выровнено) ===== */
+/* ===== WkoNtakt 3.0 web — style.css v3 ===== */
 
 /* ===== База (VK 2016) ===== */
 * {
@@ -58,6 +58,120 @@ input[type=range] {
   width: 100%;
   padding: 0;
   border: none;
+}
+
+/* ===== Окно сообщений (Чат) — поднято в начало файла, чтобы ничего ниже не могло его сломать ===== */
+.msg {
+  display: none;
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background: #edeef0;
+  z-index: 40;
+  -webkit-box-orient: vertical;
+  -webkit-flex-direction: column;
+  flex-direction: column;
+  padding-top: 42px;
+}
+
+.msg.open {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+}
+
+#msgList {
+  -webkit-box-flex: 1;
+  -webkit-flex: 1;
+  flex: 1;
+  overflow-y: auto;
+  background: #ffffff;
+  padding: 10px 12px;
+}
+
+#msgList.wallpaper {
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+}
+
+.mrow {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  margin-bottom: 10px;
+  -webkit-box-align: start;
+  -webkit-align-items: flex-start;
+  align-items: flex-start;
+}
+
+.mrow .av {
+  width: 36px;
+  height: 36px;
+  margin-right: 10px;
+}
+
+.mrow.mine {
+  -webkit-box-pack: end;
+  -webkit-justify-content: flex-end;
+  justify-content: flex-end;
+}
+
+.bub {
+  max-width: 80%;
+  background: #f0f2f5;
+  border-radius: 4px;
+  padding: 8px 12px;
+  font-size: 15px;
+  color: #000000;
+}
+
+.mrow.mine .bub {
+  background: #d9e7f7;
+}
+
+.meta {
+  font-size: 11px;
+  color: #939393;
+  margin-bottom: 3px;
+}
+
+.quote {
+  background: rgba(81, 129, 184, 0.1);
+  border-left: 2px solid #4a76a8;
+  padding: 4px 8px;
+  font-size: 12px;
+  color: #2a5885;
+  margin-bottom: 5px;
+}
+
+.sticker {
+  width: 120px;
+  height: 120px;
+  object-fit: contain;
+  cursor: pointer;
+}
+
+img.circle {
+  width: 160px;
+  height: 160px;
+  border-radius: 50%;
+  object-fit: cover;
+  cursor: pointer;
+  background: #000000;
+  display: block;
+  margin: 4px 0;
+}
+
+.unread-divider {
+  text-align: center;
+  color: #828a99;
+  font-size: 12px;
+  border-top: 1px solid #e7e8ec;
+  margin: 12px 0 8px 0;
+  padding-top: 6px;
 }
 
 /* ===== Верхняя шапка (#4a76a8) ===== */
@@ -301,7 +415,7 @@ input[type=range] {
   background: #dfe6ed;
 }
 
-.dark, .muted, .small, .meta {
+.dark, .muted, .small {
   color: #939393;
   font-size: 12px;
 }
@@ -438,120 +552,6 @@ input[type=range] {
   -webkit-flex: none;
   flex: none;
   margin-left: 8px;
-}
-
-/* ===== Окно сообщений (Чат) ===== */
-.msg {
-  display: none;
-  position: fixed;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  background: #edeef0;
-  z-index: 40;
-  -webkit-box-orient: vertical;
-  -webkit-flex-direction: column;
-  flex-direction: column;
-  padding-top: 42px;
-}
-
-.msg.open {
-  display: -webkit-box;
-  display: -webkit-flex;
-  display: flex;
-}
-
-#msgList {
-  -webkit-box-flex: 1;
-  -webkit-flex: 1;
-  flex: 1;
-  overflow-y: auto;
-  background: #ffffff;
-  padding: 10px 12px;
-}
-
-#msgList.wallpaper {
-  background-size: cover;
-  background-position: center;
-  background-attachment: fixed;
-}
-
-.mrow {
-  display: -webkit-box;
-  display: -webkit-flex;
-  display: flex;
-  margin-bottom: 10px;
-  -webkit-box-align: start;
-  -webkit-align-items: flex-start;
-  align-items: flex-start;
-}
-
-.mrow .av {
-  width: 36px;
-  height: 36px;
-  margin-right: 10px;
-}
-
-.mrow.mine {
-  -webkit-box-pack: end;
-  -webkit-justify-content: flex-end;
-  justify-content: flex-end;
-}
-
-.bub {
-  max-width: 80%;
-  background: #f0f2f5;
-  border-radius: 4px;
-  padding: 8px 12px;
-  font-size: var(--msg-font, 13px);
-  color: #000000;
-}
-
-.mrow.mine .bub {
-  background: #d9e7f7;
-}
-
-.meta {
-  font-size: 11px;
-  color: #939393;
-  margin-bottom: 3px;
-}
-
-.quote {
-  background: rgba(81, 129, 184, 0.1);
-  border-left: 2px solid #4a76a8;
-  padding: 4px 8px;
-  font-size: 12px;
-  color: #2a5885;
-  margin-bottom: 5px;
-}
-
-.sticker {
-  width: 120px;
-  height: 120px;
-  object-fit: contain;
-  cursor: pointer;
-}
-
-img.circle {
-  width: 160px;
-  height: 160px;
-  border-radius: 50%;
-  object-fit: cover;
-  cursor: pointer;
-  background: #000000;
-  display: block;
-  margin: 4px 0;
-}
-
-.unread-divider {
-  text-align: center;
-  color: #828a99;
-  font-size: 12px;
-  border-top: 1px solid #e7e8ec;
-  margin: 12px 0 8px 0;
-  padding-top: 6px;
 }
 
 /* ===== Панель ввода и стикеры ===== */
